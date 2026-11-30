@@ -8,7 +8,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur">
       <div className="container flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2" aria-label="Beau Canard — beranda">
-          <Image src="/images/logo-icon.png" alt="" width={36} height={36} priority />
+          <Image src="/images/logo.jpeg" alt="" width={36} height={36} priority />
           <span className="font-heading text-2xl font-semibold uppercase tracking-tight text-brand-navy">
             Beau Canard
           </span>

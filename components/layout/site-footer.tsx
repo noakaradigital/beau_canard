@@ -27,7 +27,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-white/10 py-4 text-center font-body text-xs text-white/60">
-        © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
+        © 2026 {siteConfig.name}. All rights reserved.
       </div>
     </footer>
   );
