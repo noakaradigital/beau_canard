@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Brand palette (moodboard #1, #2, #3) */
+    --bc-navy: 209 39% 19%;        /* #1E3143 deep navy */
+    --bc-slate: 217 21% 25%;       /* #2F3C4E slate navy */
+    --bc-plum: 331 31% 19%;        /* #3F2232 plum */
+    --bc-gold: 52 85% 53%;         /* #EED224 golden yellow */
+    --bc-soft-blue: 211 30% 74%;   /* #A9BDD2 soft blue */
+    --bc-soft-plum: 322 20% 79%;   /* #D6C0CD soft plum */
+    --bc-pastel-gold: 51 83% 76%;  /* #F6E58D pastel gold */
+    --bc-sage: 113 12% 62%;        /* #8FAF8B sage green (approx.) */
+    --bc-cream: 30 43% 91%;        /* #F3E8DC cream */
+
+    /* shadcn tokens (dipakai komponen bawaan starter) */
+    --background: 33 100% 97%;
+    --foreground: 209 39% 19%;
+    --card: 0 0% 100%;
+    --card-foreground: 209 39% 19%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 209 39% 19%;
+    --primary: 209 39% 19%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 211 30% 74%;
+    --secondary-foreground: 209 39% 19%;
+    --muted: 30 43% 91%;
+    --muted-foreground: 217 15% 40%;
+    --accent: 51 83% 76%;
+    --accent-foreground: 209 39% 19%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 211 25% 84%;
+    --input: 211 25% 84%;
+    --ring: 211 30% 60%;
+    --radius: 1rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-body text-foreground antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-heading uppercase tracking-tight;
+  }
+}
