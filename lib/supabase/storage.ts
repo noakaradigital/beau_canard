@@ -12,3 +12,10 @@ export function safeImagePath(fileName: string) {
 
   return `${baseName || "product"}-${crypto.randomUUID()}.${extension}`;
 }
+
+export function productImageStoragePath(imageUrl: string) {
+  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const prefix = `${projectUrl}/storage/v1/object/public/${PRODUCT_IMAGES_BUCKET}/`;
+  if (!projectUrl || !imageUrl.startsWith(prefix)) return null;
+  return decodeURIComponent(imageUrl.slice(prefix.length));
+}

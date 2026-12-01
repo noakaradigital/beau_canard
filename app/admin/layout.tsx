@@ -1,29 +1,18 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { AdminNavigation } from "@/components/admin/admin-navigation";
 
 export const instant = false;
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims) redirect("/auth/login");
-
-  const userId = claims.claims.sub as string;
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", userId)
-    .maybeSingle();
-  if (profile?.role !== "admin") redirect("/");
+  const { data: claims, error: claimsError } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub;
+  if (claimsError || !userId) redirect("/auth/login?next=%2Fadmin");
 
   return (
-    <main className="container py-10">
-      <nav className="mb-8 flex flex-wrap items-center gap-2 rounded-lg bg-brand-navy p-2 text-sm text-white">
-        <Link className="rounded-md px-4 py-2 hover:bg-white/10" href="/admin">Dashboard</Link>
-        <Link className="rounded-md px-4 py-2 hover:bg-white/10" href="/admin/categories">Kategori</Link>
-        <Link className="rounded-md px-4 py-2 hover:bg-white/10" href="/admin/products">Produk</Link>
-      </nav>
+    <main className="mx-auto min-h-screen w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-10">
+      <AdminNavigation />
       {children}
     </main>
   );

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Archivo_Narrow, Fraunces, Nunito_Sans } from "next/font/google";
-import { SiteHeader } from "@/components/layout/site-header";
-import { SiteFooter } from "@/components/layout/site-footer";
 import "./globals.css";
 
 const archivoNarrow = Archivo_Narrow({
@@ -46,11 +44,7 @@ export default function RootLayout({
       className={`${archivoNarrow.variable} ${fraunces.variable} ${nunitoSans.variable}`}
       suppressHydrationWarning
     >
-      <body className="flex min-h-screen flex-col">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
-      </body>
+      <body className="flex min-h-screen flex-col">{children}</body>
     </html>
   );
 }

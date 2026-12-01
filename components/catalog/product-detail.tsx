@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Product } from "@/types/database";
 import { formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 
 export function ProductDetail({ product }: { product: Product }) {
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
+  const trackedProductId = useRef<string | null>(null);
   const variants = product.variants?.filter((variant) => variant.is_active) ?? [];
   const selectedVariant = variants.find((variant) => variant.id === selectedVariantId);
   const images = product.images
@@ -15,21 +16,27 @@ export function ProductDetail({ product }: { product: Product }) {
     .sort((a, b) => a.sort_order - b.sort_order) ?? [];
   const displayedImages = images.length ? images : product.images?.sort((a, b) => a.sort_order - b.sort_order) ?? [];
 
-  async function trackInquiry(variantId: string | null) {
+  const trackInquiry = useCallback(async (variantId: string | null) => {
     const supabase = createClient();
-    await supabase.from("inquiries").insert({
+    const { error } = await supabase.from("inquiries").insert({
       product_id: product.id,
       variant_id: variantId,
-      interaction_type: variantId ? "variant_interest" : "product_view",
     });
-  }
+    if (error) console.error("Failed to record product inquiry:", error.message);
+  }, [product.id]);
+
+  useEffect(() => {
+    if (trackedProductId.current === product.id) return;
+    trackedProductId.current = product.id;
+    void trackInquiry(null);
+  }, [product.id, trackInquiry]);
 
   return (
     <section className="container grid gap-10 py-12 md:grid-cols-[1.15fr_.85fr] md:py-16">
       <div className="grid gap-3">
         {displayedImages.map((image) => (
           <div key={image.id} className="relative aspect-[4/5] overflow-hidden rounded-lg bg-brand-cream">
-            <Image src={image.image_url} alt={image.alt_text ?? product.name} fill sizes="(max-width: 768px) 100vw, 55vw" className="object-cover" />
+            <Image src={image.image_url} alt={product.name} fill sizes="(max-width: 768px) 100vw, 55vw" className="object-cover" />
           </div>
         ))}
         {!displayedImages.length && <div className="aspect-[4/5] rounded-lg bg-brand-cream" />}
@@ -38,7 +45,7 @@ export function ProductDetail({ product }: { product: Product }) {
       <div className="md:sticky md:top-24 md:self-start">
         <p className="text-sm font-semibold uppercase tracking-wide text-brand-slate/70">{product.category?.name}</p>
         <h1 className="mt-2 text-5xl font-semibold uppercase text-brand-navy">{product.name}</h1>
-        <p className="mt-4 text-xl font-semibold">{formatPrice(selectedVariant?.variant_price ?? product.base_price)}</p>
+        <p className="mt-4 text-xl font-semibold">{formatPrice(selectedVariant?.price ?? product.base_price)}</p>
         {product.description && <p className="mt-6 leading-7 text-brand-slate">{product.description}</p>}
         {product.material && <p className="mt-4 text-sm"><strong>Material:</strong> {product.material}</p>}
 
@@ -63,7 +70,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
         {selectedVariant && (
           <p className="mt-5 text-sm font-semibold capitalize">
-            Status: {selectedVariant.stock_status === "pre_order" ? "Pre-order" : selectedVariant.stock_status === "out_of_stock" ? "Out of stock" : "Ready"}
+            Status: {selectedVariant.stock_status === "preorder" ? "Pre-order" : selectedVariant.stock_status === "out_of_stock" ? "Out of stock" : "Ready"}
           </p>
         )}
         {product.size_chart_image && (

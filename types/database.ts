@@ -1,10 +1,10 @@
-export type StockStatus = "ready" | "pre_order" | "out_of_stock";
+export type StockStatus = "ready" | "preorder" | "out_of_stock";
 
 export type Profile = {
   id: string;
-  email: string | null;
-  full_name: string | null;
-  role: string | null;
+  name: string;
+  username: string | null;
+  created_at: string;
 };
 
 export type Category = {
@@ -28,6 +28,8 @@ export type Product = {
   size_chart_image: string | null;
   is_active: boolean;
   created_at: string;
+  updated_at: string;
+  created_by: string | null;
   category?: Category | null;
   variants?: ProductVariant[];
   images?: ProductImage[];
@@ -39,9 +41,12 @@ export type ProductVariant = {
   color_name: string;
   color_hex: string | null;
   size: string;
-  variant_price: number | null;
+  price: number | null;
   stock_status: StockStatus;
   is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
 };
 
 export type ProductImage = {
@@ -49,15 +54,17 @@ export type ProductImage = {
   product_id: string;
   variant_id: string | null;
   image_url: string;
-  alt_text: string | null;
   is_primary: boolean;
   sort_order: number;
+  created_at: string;
+  created_by: string | null;
 };
 
 export type Inquiry = {
   id: string;
   product_id: string;
   variant_id: string | null;
-  interaction_type: string;
+  view_count: number;
   created_at: string;
+  updated_at: string;
 };

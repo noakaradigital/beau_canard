@@ -6,7 +6,7 @@ import { formatPrice } from "@/lib/format";
 export function ProductCard({ product }: { product: Product }) {
   const primaryImage = product.images?.find((image) => image.is_primary) ?? product.images?.[0];
   const minimumVariantPrice = product.variants?.length
-    ? Math.min(...product.variants.map((variant) => variant.variant_price ?? product.base_price))
+    ? Math.min(...product.variants.map((variant) => variant.price ?? product.base_price))
     : product.base_price;
 
   return (
@@ -16,7 +16,7 @@ export function ProductCard({ product }: { product: Product }) {
           {primaryImage ? (
             <Image
               src={primaryImage.image_url}
-              alt={primaryImage.alt_text ?? product.name}
+              alt={product.name}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
