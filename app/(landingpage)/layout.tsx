@@ -1,14 +1,20 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { getStoreSettings } from "@/lib/services/catalog.service";
 
-export default function LandingPageLayout({
+export const instant = false;
+
+export default async function LandingPageLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+  modal,
+}: Readonly<{ children: React.ReactNode; modal: React.ReactNode }>) {
+  const settings = await getStoreSettings();
   return (
     <>
-      <SiteHeader />
+      <SiteHeader settings={settings} />
       <main className="flex-1">{children}</main>
-      <SiteFooter />
+      <SiteFooter settings={settings} />
+      {modal}
     </>
   );
 }

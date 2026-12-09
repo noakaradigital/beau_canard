@@ -6,6 +6,13 @@ const supabaseImageHost = supabaseUrl ? new URL(supabaseUrl) : null;
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: false,
+  async redirects() {
+    return [
+      { source: "/shop", destination: "/katalog", permanent: true },
+      { source: "/shop/:slug", destination: "/produk/:slug", permanent: true },
+      { source: "/admin/variants", destination: "/admin/products", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: supabaseImageHost
       ? [{

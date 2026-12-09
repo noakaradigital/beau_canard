@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { AdminModal } from "@/components/admin/admin-modal";
 import { AdminDataTable } from "@/components/admin/data-table";
+import { CategoryForm } from "@/components/admin/category-form";
+import { DeleteActionButton } from "@/components/admin/delete-action-button";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   TableCell,
   TableRow,
@@ -16,6 +15,10 @@ import {
   sanitizeSearch,
 } from "@/lib/admin/table";
 import { createClient } from "@/lib/supabase/server";
+import {
+  deleteCategoryAction,
+  saveCategoryAction,
+} from "@/lib/admin/category-actions";
 
 export const instant = false;
 
@@ -64,62 +67,6 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
     : { data: null, error: null };
   if (editingError) throw editingError;
 
-  async function saveCategory(formData: FormData) {
-    "use server";
-    const client = await createClient();
-    const id = String(formData.get("id") ?? "");
-    const name = String(formData.get("name") ?? "").trim();
-    const slug = String(formData.get("slug") ?? "")
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-    const description = String(formData.get("description") ?? "").trim() || null;
-    if (!name || !slug) throw new Error("Nama dan slug kategori wajib diisi.");
-    if (name.length > 100 || slug.length > 120) {
-      throw new Error("Nama atau slug kategori melebihi batas karakter.");
-    }
-
-    const { data: userData, error: userError } = await client.auth.getUser();
-    if (userError) throw userError;
-    if (!userData.user) throw new Error("Sesi admin tidak ditemukan.");
-
-    const result = id
-      ? await client
-          .from("categories")
-          .update({
-            name,
-            slug,
-            description,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", id)
-      : await client.from("categories").insert({
-          name,
-          slug,
-          description,
-          created_by: userData.user.id,
-        });
-    if (result.error) throw result.error;
-    revalidatePath("/admin/categories");
-    revalidatePath("/shop");
-    revalidatePath("/");
-    redirect("/admin/categories");
-  }
-
-  async function deleteCategory(formData: FormData) {
-    "use server";
-    const client = await createClient();
-    const id = String(formData.get("id") ?? "");
-    if (!id) throw new Error("Kategori tidak ditemukan.");
-    const { error } = await client.from("categories").delete().eq("id", id);
-    if (error) throw error;
-    revalidatePath("/admin/categories");
-    revalidatePath("/shop");
-    revalidatePath("/");
-    redirect("/admin/categories");
-  }
-
   const rows = (categories ?? []).map((category) => (
     <TableRow key={category.id}>
       <TableCell className="font-semibold text-brand-navy">{category.name}</TableCell>
@@ -132,10 +79,11 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
           <Button asChild size="sm" variant="outline">
             <Link href={`/admin/categories?edit=${category.id}`}>Edit</Link>
           </Button>
-          <form action={deleteCategory}>
-            <input type="hidden" name="id" value={category.id} />
-            <Button size="sm" variant="destructive">Hapus</Button>
-          </form>
+          <DeleteActionButton
+            id={category.id}
+            confirmMessage={`Hapus kategori "${category.name}"?`}
+            action={deleteCategoryAction}
+          />
         </div>
       </TableCell>
     </TableRow>
@@ -163,44 +111,10 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
           closeHref="/admin/categories"
           title={editingCategory ? "Edit kategori" : "Tambah kategori"}
         >
-          <form action={saveCategory} className="grid gap-4 md:grid-cols-2">
-            {editingCategory && <input type="hidden" name="id" value={editingCategory.id} />}
-            <label className="grid gap-2 text-sm font-medium">
-              Nama kategori
-              <Input
-                name="name"
-                required
-                maxLength={100}
-                defaultValue={editingCategory?.name ?? ""}
-                placeholder="Contoh: Loungewear"
-              />
-            </label>
-            <label className="grid gap-2 text-sm font-medium">
-              Slug
-              <Input
-                name="slug"
-                required
-                maxLength={120}
-                defaultValue={editingCategory?.slug ?? ""}
-                placeholder="loungewear"
-              />
-            </label>
-            <label className="grid gap-2 text-sm font-medium md:col-span-2">
-              Deskripsi
-              <textarea
-                name="description"
-                maxLength={2000}
-                defaultValue={editingCategory?.description ?? ""}
-                className="min-h-24 rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              />
-            </label>
-            <div className="flex gap-2 md:col-span-2">
-              <Button type="submit">{editingCategory ? "Simpan perubahan" : "Tambah kategori"}</Button>
-              <Button asChild type="button" variant="outline">
-                <Link href="/admin/categories">Batal</Link>
-              </Button>
-            </div>
-          </form>
+          <CategoryForm
+            initialData={editingCategory}
+            saveCategory={saveCategoryAction}
+          />
         </AdminModal>
       )}
 

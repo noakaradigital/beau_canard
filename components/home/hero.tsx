@@ -1,7 +1,12 @@
+import Image from "next/image";
 import { CtaButton } from "@/components/ui/cta-button";
-import { siteConfig } from "@/lib/site-config";
+import { getStoreDisplayName, siteConfig } from "@/lib/site-config";
+import { getStoreSettings } from "@/lib/services/catalog.service";
 
-export function Hero() {
+export async function Hero() {
+  const settings = await getStoreSettings();
+  const storeName = getStoreDisplayName(settings?.store_name);
+
   return (
     <section className="relative isolate overflow-hidden border-b border-border/60">
       {/* Komposisi lingkaran dekoratif ala moodboard */}
@@ -13,6 +18,18 @@ export function Hero() {
         <div className="absolute inset-0 rounded-full border border-brand-gold/50" />
         {/* Lingkaran utama */}
         <div className="absolute inset-[9%] translate-x-[4%] translate-y-[3%] rounded-full bg-brand-soft-plum" />
+        {settings?.hero_image_url && (
+          <div className="absolute inset-[22%] overflow-hidden rounded-full">
+            <Image
+              src={settings.hero_image_url}
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 768px) 30vw, 25rem"
+              className="object-cover"
+            />
+          </div>
+        )}
         {/* Cincin dalam */}
         <div className="absolute inset-[22%] rounded-full border border-white/70" />
         {/* Aksen kecil */}
@@ -21,22 +38,22 @@ export function Hero() {
       </div>
 
       <div className="container flex min-h-[32rem] flex-col justify-center py-20 sm:py-24 md:min-h-[38rem] lg:min-h-[42rem]">
-        <div className="max-w-xl lg:max-w-2xl">
+        <div className="max-w-xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-700 lg:max-w-2xl">
           <span aria-hidden className="mb-6 flex items-center gap-2">
             <span className="h-px w-14 bg-brand-gold" />
             <span className="size-1.5 rounded-full bg-brand-gold" />
           </span>
 
           <h1 className="font-heading text-[clamp(3.75rem,13vw,8rem)] font-semibold leading-[0.92] tracking-tight text-brand-navy">
-            Beau Canard
+            {settings?.hero_title || storeName}
           </h1>
 
           <p className="mt-6 max-w-md text-balance font-slogan text-2xl italic leading-snug text-brand-slate md:text-3xl lg:text-4xl">
-            {siteConfig.slogan}
+            {settings?.hero_subtitle || settings?.tagline || siteConfig.slogan}
           </p>
 
           <div className="mt-10">
-            <CtaButton href="/shop" variant="sage">
+            <CtaButton href="/katalog" variant="sage">
               Shop Our Collection
             </CtaButton>
           </div>

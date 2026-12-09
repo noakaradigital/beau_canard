@@ -49,7 +49,7 @@ export default function JournalPage() {
             </div>
             <h2 className="mt-8 text-2xl font-semibold text-brand-navy">{topic.title}</h2>
             <p className="mt-3 flex-1 leading-6 text-brand-slate">{topic.description}</p>
-            <Link href="/shop" className="mt-6 text-sm font-semibold text-brand-plum underline underline-offset-4">
+            <Link href="/katalog" className="mt-6 text-sm font-semibold text-brand-plum underline underline-offset-4">
               Lihat katalog
             </Link>
           </article>

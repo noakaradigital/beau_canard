@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#F3E8DC"/>
+  <rect x="215" y="310" width="370" height="280" rx="28" stroke="#1E3143" stroke-opacity=".28" stroke-width="12"/>
+  <circle cx="480" cy="390" r="30" fill="#D6C0CD"/>
+  <path d="m250 550 105-112 81 82 48-47 91 107H250Z" fill="#8FAF8B" fill-opacity=".72"/>
+  <path d="M275 625h250" stroke="#1E3143" stroke-opacity=".2" stroke-linecap="round" stroke-width="10"/>
+  <text x="400" y="690" fill="#2F3C4E" fill-opacity=".7" font-family="Arial, sans-serif" font-size="28" text-anchor="middle">Gambar belum tersedia</text>
+</svg>

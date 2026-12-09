@@ -1,22 +1,30 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { LogoutButton } from "@/components/logout-button";
+import { getStoreDisplayName } from "@/lib/site-config";
+import type { StoreSettings } from "@/types/database";
 
 const adminLinks = [
   ["Dashboard", "/admin"],
   ["Kategori", "/admin/categories"],
   ["Produk", "/admin/products"],
-  ["Varian", "/admin/variants"],
+  ["Pengaturan Toko", "/admin/settings"],
   ["Minat", "/admin/inquiries"],
 ] as const;
 
-export function AdminNavigation() {
+export function AdminNavigation({
+  settings,
+}: {
+  settings: Pick<StoreSettings, "store_name" | "logo_url"> | null;
+}) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const storeName = getStoreDisplayName(settings?.store_name);
 
   return (
     <nav
@@ -38,6 +46,23 @@ export function AdminNavigation() {
         id="admin-navigation-links"
         className={`${isOpen ? "grid" : "hidden"} mt-2 gap-1 border-t border-white/15 pt-3 sm:mt-0 sm:flex sm:items-center sm:gap-1 sm:border-0 sm:pt-0`}
       >
+        <Link
+          href="/admin"
+          className="flex min-w-0 items-center gap-2 rounded-md px-2 py-2 font-semibold text-white sm:mr-2"
+          onClick={() => setIsOpen(false)}
+        >
+          {settings?.logo_url && (
+            <Image
+              src={settings.logo_url}
+              alt=""
+              width={32}
+              height={32}
+              unoptimized
+              className="size-8 shrink-0 rounded object-contain"
+            />
+          )}
+          <span className="max-w-40 truncate">{storeName}</span>
+        </Link>
         <div className="flex min-w-0 flex-col gap-1 sm:flex-1 sm:flex-row sm:flex-wrap sm:items-center">
           {adminLinks.map(([label, href]) => {
             const active =
