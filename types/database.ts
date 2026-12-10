@@ -38,6 +38,7 @@ export type Category = {
 export type Product = {
   id: string;
   category_id: string | null;
+  supplier_id?: string | null;
   name: string;
   slug: string;
   description: string | null;
@@ -64,11 +65,28 @@ export type ProductVariant = {
   color_hex: string | null;
   size: string;
   price: number | null;
+  stock: number;
   stock_status: StockStatus;
   is_active: boolean;
   created_at?: string;
   updated_at?: string;
   created_by?: string | null;
+};
+
+export type Supplier = {
+  id: string;
+  name: string;
+  phone: string | null;
+  address: string | null;
+  notes?: string | null;
+};
+
+export type Customer = {
+  id: string;
+  name: string;
+  phone: string | null;
+  address: string | null;
+  notes?: string | null;
 };
 
 export type ProductImage = {

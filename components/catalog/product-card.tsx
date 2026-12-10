@@ -22,15 +22,10 @@ export function ProductCard({ product }: { product: Product }) {
         .map((variant) => [variant.color_hex!, variant.color_name]),
     ).entries(),
   );
-  const stockLabel = activeVariants.some((variant) => variant.stock_status === "ready")
-    ? "Ready Stock"
-    : activeVariants.some((variant) =>
-        variant.stock_status === "preorder" || variant.stock_status === "pre_order",
-      )
-      ? "Pre-Order"
-      : activeVariants.length
-        ? "Habis"
-        : "Stok belum tersedia";
+  const totalStock = activeVariants.reduce((total, variant) => total + variant.stock, 0);
+  const stockLabel = totalStock > 0
+    ? `Stok: ${totalStock} pcs`
+    : activeVariants.length ? "Habis" : "Stok belum tersedia";
   const selectedImage =
     images.find((image) => image.id === selectedImageId) ?? images[0];
   const selectedImageIndex = selectedImage

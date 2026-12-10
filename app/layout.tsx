@@ -29,10 +29,10 @@ const defaultUrl = process.env.VERCEL_URL
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
   title: {
-    default: "Beau Canard — For a brighter everyday",
-    template: "%s | Beau Canard",
+    default: "For a brighter everyday",
+    template: "%s",
   },
-  description: "Relax and recharged is yours. Wearable & homewear by Beau Canard.",
+  description: "Wearable & homewear designed for everyday comfort.",
 };
 
 export default function RootLayout({

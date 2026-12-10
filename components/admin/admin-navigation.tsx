@@ -13,6 +13,9 @@ const adminLinks = [
   ["Dashboard", "/admin"],
   ["Kategori", "/admin/categories"],
   ["Produk", "/admin/products"],
+  ["Barang Masuk", "/admin/transaksi/inbound"],
+  ["Barang Keluar", "/admin/transaksi/outbound"],
+  ["Laporan stok", "/admin/laporan"],
   ["Pengaturan Toko", "/admin/settings"],
   ["Minat", "/admin/inquiries"],
 ] as const;

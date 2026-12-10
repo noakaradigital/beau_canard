@@ -55,6 +55,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     .order("name");
   if (categoriesResult.error) throw categoriesResult.error;
   const categories = categoriesResult.data ?? [];
+  const suppliersResult = await supabase.from("suppliers").select("id,name").order("name");
+  if (suppliersResult.error) throw suppliersResult.error;
   const categoryFilter =
     params.category &&
     (params.category === "__uncategorized__" ||
@@ -187,6 +189,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           <ProductFormModal
             initialData={editingProduct}
             categories={categoriesResult.data ?? []}
+            suppliers={suppliersResult.data ?? []}
             variants={productVariants}
             images={productImages}
             saveProduct={saveProductAction}

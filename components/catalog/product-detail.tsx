@@ -15,9 +15,9 @@ function isPreorder(status: StockStatus) {
   return status === "preorder" || status === "pre_order";
 }
 
-function stockLabel(status: StockStatus) {
-  if (status === "out_of_stock") return "Habis";
-  return isPreorder(status) ? "Pre-Order" : "Ready Stock";
+function stockLabel(status: StockStatus, stock: number) {
+  if (stock <= 0 || status === "out_of_stock") return "Habis";
+  return isPreorder(status) ? `Pre-Order · Stok: ${stock} pcs` : `Stok: ${stock} pcs`;
 }
 
 export function ProductDetail({
@@ -35,7 +35,7 @@ export function ProductDetail({
     [product.variants],
   );
   const initialVariant =
-    variants.find((variant) => variant.stock_status !== "out_of_stock") ?? variants[0];
+    variants.find((variant) => variant.stock > 0 && variant.stock_status !== "out_of_stock") ?? variants[0];
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
     initialVariant?.id ?? null,
   );
@@ -70,6 +70,7 @@ export function ProductDetail({
   const normalizedWhatsappNumber = whatsappNumber?.replace(/\D/g, "");
   const canOrder =
     (!variants.length || !!selectedVariant) &&
+    (!variants.length || (selectedVariant?.stock ?? 0) > 0) &&
     selectedVariant?.stock_status !== "out_of_stock" &&
     !!normalizedWhatsappNumber;
 
@@ -118,8 +119,8 @@ export function ProductDetail({
   function chooseColor(colorName: string) {
     const colorVariants = variants.filter((variant) => variant.color_name === colorName);
     const nextVariant =
-      colorVariants.find((variant) => variant.stock_status === "ready") ??
-      colorVariants.find((variant) => variant.stock_status !== "out_of_stock") ??
+      colorVariants.find((variant) => variant.stock > 0 && variant.stock_status === "ready") ??
+      colorVariants.find((variant) => variant.stock > 0 && variant.stock_status !== "out_of_stock") ??
       colorVariants[0];
     if (nextVariant) chooseVariant(nextVariant.id);
   }
@@ -325,7 +326,7 @@ export function ProductDetail({
                       className={`rounded-lg border px-3 py-2 text-sm ${selectedVariantId === variant.id ? "border-brand-navy bg-brand-navy text-white" : "border-border bg-card text-brand-navy"}`}
                     >
                       {variant.size}
-                      <span className="ml-2 text-xs opacity-80">{stockLabel(variant.stock_status)}</span>
+                      <span className="ml-2 text-xs opacity-80">{stockLabel(variant.stock_status, variant.stock)}</span>
                     </button>
                   ))}
                 </div>
@@ -335,7 +336,7 @@ export function ProductDetail({
 
           {selectedVariant && (
             <p className="mt-4 text-sm font-semibold text-brand-slate">
-              Status: {stockLabel(selectedVariant.stock_status)}
+              {stockLabel(selectedVariant.stock_status, selectedVariant.stock)}
             </p>
           )}
           {product.description && (

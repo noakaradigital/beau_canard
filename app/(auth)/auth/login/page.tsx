@@ -1,9 +1,19 @@
+import type { Metadata } from "next";
 import { LoginForm } from "@/components/login-form";
 import Image from "next/image";
 import { getStoreDisplayName } from "@/lib/site-config";
 import { getStoreSettings } from "@/lib/services/catalog.service";
 
 export const instant = false;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getStoreSettings();
+  const storeName = getStoreDisplayName(settings?.store_name);
+  return {
+    title: `Masuk | ${storeName}`,
+    description: `Masuk ke panel ${storeName}.`,
+  };
+}
 
 export default async function Page() {
   const settings = await getStoreSettings();

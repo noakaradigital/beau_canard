@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { StockStatus } from "@/types/database";
 import { createClient } from "@/lib/supabase/server";
 import {
   PRODUCT_IMAGES_BUCKET,
@@ -15,7 +14,7 @@ type VariantInput = {
   colorHex: string | null;
   size: string;
   price: number | null;
-  stockStatus: StockStatus;
+  initialStock: number;
 };
 
 type GalleryInput = {
@@ -96,6 +95,7 @@ export async function saveProductAction(formData: FormData) {
     const material = fieldValue(formData.get("material")) || null;
     const description = fieldValue(formData.get("description")) || null;
     const categoryId = fieldValue(formData.get("category_id")) || null;
+    const supplierId = fieldValue(formData.get("supplier_id")) || null;
     const rawWholesalePrice = fieldValue(formData.get("wholesale_price"));
     const rawWholesaleMinQty = fieldValue(formData.get("wholesale_min_qty"));
     const wholesalePrice = rawWholesalePrice ? Number(rawWholesalePrice) : null;
@@ -125,13 +125,12 @@ export async function saveProductAction(formData: FormData) {
     const colorHexes = formData.getAll("variant_color_hex");
     const sizes = formData.getAll("variant_size");
     const prices = formData.getAll("variant_price");
-    const statuses = formData.getAll("variant_stock_status");
-    const fieldLists = [databaseIds, colorNames, colorHexes, sizes, prices, statuses];
+    const initialStocks = formData.getAll("variant_initial_stock");
+    const fieldLists = [databaseIds, colorNames, colorHexes, sizes, prices, initialStocks];
     if (fieldLists.some((fields) => fields.length !== clientIds.length)) {
       throw new Error("Pilihan warna dan ukuran belum lengkap. Periksa kembali setiap baris.");
     }
 
-    const acceptedStatuses = ["ready", "preorder", "pre_order", "out_of_stock"];
     const variants: VariantInput[] = [];
     for (let index = 0; index < clientIds.length; index += 1) {
       const clientId = fieldValue(clientIds[index]);
@@ -140,8 +139,9 @@ export async function saveProductAction(formData: FormData) {
       const colorHex = fieldValue(colorHexes[index]).toUpperCase();
       const size = fieldValue(sizes[index]);
       const rawPrice = fieldValue(prices[index]);
-      const stockStatus = fieldValue(statuses[index]);
-      if (!colorName && !size && !rawPrice && !colorHex && !databaseId) continue;
+      const rawInitialStock = fieldValue(initialStocks[index]);
+      const initialStock = rawInitialStock ? Number(rawInitialStock) : 0;
+      if (!colorName && !size && !rawPrice && !colorHex && !databaseId && initialStock === 0) continue;
 
       if (!clientId || !colorName || !size) {
         throw new Error(`Pilihan ${index + 1}: isi warna dan ukuran, atau hapus baris tersebut.`);
@@ -152,8 +152,8 @@ export async function saveProductAction(formData: FormData) {
       if (colorHex && !/^#[0-9A-F]{6}$/.test(colorHex)) {
         throw new Error(`Pilihan ${index + 1}: kode warna tidak valid.`);
       }
-      if (!acceptedStatuses.includes(stockStatus)) {
-        throw new Error(`Pilihan ${index + 1}: ketersediaan tidak valid.`);
+      if (!Number.isSafeInteger(initialStock) || initialStock < 0 || initialStock > 2147483647) {
+        throw new Error(`Pilihan ${index + 1}: stok awal harus berupa bilangan bulat nol atau lebih.`);
       }
       const price = rawPrice ? Number(rawPrice) : null;
       if (price !== null && (!Number.isSafeInteger(price) || price < 0)) {
@@ -166,7 +166,7 @@ export async function saveProductAction(formData: FormData) {
         colorHex: colorHex || null,
         size,
         price,
-        stockStatus: stockStatus as StockStatus,
+        initialStock,
       });
     }
 
@@ -188,6 +188,7 @@ export async function saveProductAction(formData: FormData) {
       name,
       slug,
       category_id: categoryId,
+      supplier_id: supplierId,
       base_price: basePrice,
       wholesale_price: wholesalePrice,
       wholesale_min_qty: wholesaleMinQty,
@@ -247,7 +248,6 @@ export async function saveProductAction(formData: FormData) {
           color_hex: variant.colorHex,
           size: variant.size,
           price: variant.price,
-          stock_status: variant.stockStatus,
         };
         if (variant.databaseId) {
           const { data, error } = await client
@@ -262,7 +262,7 @@ export async function saveProductAction(formData: FormData) {
         } else {
           const { data, error } = await client
             .from("product_variants")
-            .insert({ ...variantValues, created_by: userData.user.id })
+            .insert({ ...variantValues, stock: 0, created_by: userData.user.id })
             .select("id")
             .single();
           if (error) throw error;
@@ -280,6 +280,48 @@ export async function saveProductAction(formData: FormData) {
           .eq("product_id", productId)
           .in("id", removedVariantIds);
         if (error) throw error;
+      }
+
+      const initialStockItems = isNewProduct
+        ? variants.filter((variant) => variant.initialStock > 0)
+        : [];
+      if (initialStockItems.length) {
+        const referenceDate = new Date().toISOString().slice(0, 10);
+        const referenceNo = `IN-${referenceDate.replaceAll("-", "")}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+        const { data: transaction, error: transactionError } = await client
+          .from("stock_transactions")
+          .insert({
+            reference_no: referenceNo,
+            type: "inbound",
+            transaction_date: referenceDate,
+            supplier_id: supplierId,
+            notes: "Stok awal otomatis saat pembuatan produk.",
+          })
+          .select("id")
+          .single();
+        if (transactionError) throw transactionError;
+        const { error: itemsError } = await client
+          .from("stock_transaction_items")
+          .insert(initialStockItems.map((variant) => {
+            const variantId = variantIds[variant.clientId];
+            if (!variantId) throw new Error("Varian stok awal tidak berhasil dibuat.");
+            return {
+              transaction_id: transaction.id,
+              variant_id: variantId,
+              qty: variant.initialStock,
+              unit_price: null,
+            };
+          }));
+        if (itemsError) {
+          const { error: rollbackError } = await client
+            .from("stock_transactions")
+            .delete()
+            .eq("id", transaction.id);
+          if (rollbackError) {
+            throw new Error(`Item stok awal gagal disimpan (${itemsError.message}); transaksi belum dapat dibatalkan (${rollbackError.message}).`);
+          }
+          throw itemsError;
+        }
       }
     } catch (error) {
       if (isNewProduct) {
@@ -299,6 +341,11 @@ export async function saveProductAction(formData: FormData) {
     }
 
     revalidatePath("/admin/products");
+    revalidatePath("/admin");
+    revalidatePath("/admin/transaksi");
+    revalidatePath("/admin/transaksi/inbound");
+    revalidatePath("/admin/transaksi/outbound");
+    revalidatePath("/admin/laporan");
     revalidatePath("/");
     revalidatePath("/katalog");
     revalidatePath("/produk/[slug]", "page");

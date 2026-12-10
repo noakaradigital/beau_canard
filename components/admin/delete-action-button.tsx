@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { useAdminToast } from "@/components/admin/admin-toast-provider";
 
 type DeleteResult = { success?: boolean; warning?: string; error?: string };
@@ -42,7 +43,7 @@ export function DeleteActionButton({
 
   return (
     <Button type="button" size="sm" variant="destructive" disabled={busy} onClick={handleDelete}>
-      {busy ? "Menghapus..." : label}
+      {busy ? <LoadingIndicator label="Menghapus..." /> : label}
     </Button>
   );
 }

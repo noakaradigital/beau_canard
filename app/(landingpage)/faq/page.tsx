@@ -1,3 +1,6 @@
+import { getStoreSettings } from "@/lib/services/catalog.service";
+import { getStoreDisplayName } from "@/lib/site-config";
+
 const questions = [
   {
     question: "Apakah saya perlu membuat akun untuk melihat katalog?",
@@ -25,14 +28,17 @@ const questions = [
   },
 ];
 
-export default function FAQPage() {
+export default async function FAQPage() {
+  const settings = await getStoreSettings();
+  const storeName = getStoreDisplayName(settings?.store_name);
+
   return (
     <div className="container py-12 md:py-20">
       <header className="mx-auto max-w-2xl text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-sage">Bantuan</p>
         <h1 className="mt-3 text-5xl font-semibold text-brand-navy md:text-7xl">FAQ</h1>
         <p className="mt-5 text-brand-slate">
-          Jawaban singkat seputar katalog dan informasi produk Beau Canard.
+          Jawaban singkat seputar katalog dan informasi produk {storeName}.
         </p>
       </header>
 

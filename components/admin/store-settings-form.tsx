@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useAdminToast } from "@/components/admin/admin-toast-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { createClient } from "@/lib/supabase/client";
 import { PRODUCT_IMAGES_BUCKET } from "@/lib/supabase/storage";
 import type { StoreSettings } from "@/types/database";
@@ -109,6 +110,7 @@ export function StoreSettingsForm({ settings, saveSettings }: StoreSettingsFormP
         result.warning ? "warning" : "success",
         result.warning ?? "Pengaturan toko berhasil disimpan.",
       );
+      router.replace("/admin/settings");
       router.refresh();
     } catch (error) {
       const message =
@@ -295,7 +297,7 @@ export function StoreSettingsForm({ settings, saveSettings }: StoreSettingsFormP
               name="hero_subtitle"
               defaultValue={settings?.hero_subtitle ?? ""}
               placeholder="Tulis kalimat singkat yang tampil di bawah judul."
-              className="min-h-20 rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="min-h-20 rounded-md border border-brand-slate/40 bg-card px-3 py-2 text-sm text-brand-navy placeholder:text-brand-slate/70 outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/40"
               aria-invalid={Boolean(fieldErrors.hero_subtitle)}
             />
             {fieldErrors.hero_subtitle && <FieldError message={fieldErrors.hero_subtitle} />}
@@ -340,7 +342,7 @@ export function StoreSettingsForm({ settings, saveSettings }: StoreSettingsFormP
               name="whatsapp_wholesale_text"
               defaultValue={settings?.whatsapp_wholesale_text ?? ""}
               placeholder="Halo, saya ingin bertanya tentang pemesanan grosir."
-              className="min-h-20 rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="min-h-20 rounded-md border border-brand-slate/40 bg-card px-3 py-2 text-sm text-brand-navy placeholder:text-brand-slate/70 outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/40"
               aria-invalid={Boolean(fieldErrors.whatsapp_wholesale_text)}
             />
             {fieldErrors.whatsapp_wholesale_text && <FieldError message={fieldErrors.whatsapp_wholesale_text} />}
@@ -367,7 +369,7 @@ export function StoreSettingsForm({ settings, saveSettings }: StoreSettingsFormP
               name="address"
               defaultValue={settings?.address ?? ""}
               placeholder="Alamat atau petunjuk lokasi toko"
-              className="min-h-20 rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="min-h-20 rounded-md border border-brand-slate/40 bg-card px-3 py-2 text-sm text-brand-navy placeholder:text-brand-slate/70 outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/40"
               aria-invalid={Boolean(fieldErrors.address)}
             />
             {fieldErrors.address && <FieldError message={fieldErrors.address} />}
@@ -382,7 +384,7 @@ export function StoreSettingsForm({ settings, saveSettings }: StoreSettingsFormP
       )}
       <div className="flex justify-end">
         <Button type="submit" disabled={busy}>
-          {busy ? "Menyimpan..." : "Simpan pengaturan"}
+          {busy ? <LoadingIndicator label="Menyimpan..." /> : "Simpan pengaturan"}
         </Button>
       </div>
     </form>

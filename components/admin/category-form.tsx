@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { useAdminToast } from "@/components/admin/admin-toast-provider";
 import type { Category } from "@/types/database";
 
@@ -93,12 +94,12 @@ export function CategoryForm({
           name="description"
           maxLength={2000}
           defaultValue={initialData?.description ?? ""}
-          className="min-h-24 rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="min-h-24 rounded-md border border-brand-slate/40 bg-card px-3 py-2 text-sm text-brand-navy placeholder:text-brand-slate/70 outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/40"
         />
       </label>
       <div className="flex gap-2 md:col-span-2">
         <Button type="submit" disabled={busy}>
-          {busy ? "Menyimpan..." : initialData ? "Simpan perubahan" : "Tambah kategori"}
+          {busy ? <LoadingIndicator label="Menyimpan..." /> : initialData ? "Simpan perubahan" : "Tambah kategori"}
         </Button>
         <Button
           type="button"

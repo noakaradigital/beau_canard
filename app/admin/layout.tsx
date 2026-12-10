@@ -1,10 +1,23 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AdminNavigation } from "@/components/admin/admin-navigation";
 import { AdminToastProvider } from "@/components/admin/admin-toast-provider";
 import { getStoreSettings } from "@/lib/services/catalog.service";
+import { getStoreDisplayName } from "@/lib/site-config";
 
 export const instant = false;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getStoreSettings();
+  const storeName = getStoreDisplayName(settings?.store_name);
+  return {
+    title: {
+      default: `${storeName} CMS`,
+      template: `%s | ${storeName} CMS`,
+    },
+  };
+}
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();

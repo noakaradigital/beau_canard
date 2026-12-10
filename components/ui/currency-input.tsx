@@ -74,7 +74,7 @@ export function CurrencyInput({
     <div className="relative">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-brand-slate"
       >
         Rp
       </span>

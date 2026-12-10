@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Category, Product, StoreSettings } from "@/types/database";
 
 const productSelection =
-  "id,category_id,name,slug,description,material,base_price,size_chart_image,is_active,is_featured,badge_text,wholesale_price,wholesale_min_qty,created_at,category:categories(id,name,slug,description),variants:product_variants(id,product_id,color_name,color_hex,size,price,stock_status,is_active),images:product_images(id,product_id,variant_id,image_url,thumbnail_url,is_primary,sort_order)";
+  "id,category_id,name,slug,description,material,base_price,size_chart_image,is_active,is_featured,badge_text,wholesale_price,wholesale_min_qty,created_at,category:categories(id,name,slug,description),variants:product_variants(id,product_id,color_name,color_hex,size,price,stock,stock_status,is_active),images:product_images(id,product_id,variant_id,image_url,thumbnail_url,is_primary,sort_order)";
 
 const storeSettingsSelection =
   "id,store_name,logo_url,tagline,hero_title,hero_subtitle,hero_image_url,whatsapp_number,whatsapp_wholesale_text,instagram_url,shopee_url,tiktok_url,address";

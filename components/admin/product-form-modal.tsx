@@ -8,8 +8,10 @@ import { useRouter } from "next/navigation";
 import type { Product, ProductImage, ProductVariant, StockStatus } from "@/types/database";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { QuickAddSelect } from "@/components/admin/quick-add-select";
 import { useAdminToast } from "@/components/admin/admin-toast-provider";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -21,6 +23,10 @@ type CategoryOption = {
   id: string;
   name: string;
 };
+type SupplierOption = {
+  id: string;
+  name: string;
+};
 
 type VariantDraft = {
   clientId: string;
@@ -29,6 +35,7 @@ type VariantDraft = {
   colorHex: string;
   size: string;
   price: string;
+  initialStock: string;
   stockStatus: StockStatus;
 };
 
@@ -65,6 +72,7 @@ export type ProductImagesSaveResult = {
 type ProductFormModalProps = {
   initialData: Product | null;
   categories: CategoryOption[];
+  suppliers: SupplierOption[];
   variants: ProductVariant[];
   images: ProductImage[];
   saveProduct: (formData: FormData) => Promise<ProductSaveResult>;
@@ -75,12 +83,6 @@ type ProductFormModalProps = {
     sizeChartUrl: string | null,
   ) => Promise<ProductImagesSaveResult>;
 };
-
-const stockStatuses: { value: StockStatus; label: string }[] = [
-  { value: "ready", label: "Siap dikirim (ready stock)" },
-  { value: "preorder", label: "Pre-order" },
-  { value: "out_of_stock", label: "Stok habis" },
-];
 
 const acceptedImageTypes = new Set([
   "image/avif",
@@ -97,6 +99,7 @@ function createEmptyVariant(clientId: string): VariantDraft {
     colorHex: "",
     size: "",
     price: "",
+    initialStock: "",
     stockStatus: "ready",
   };
 }
@@ -113,6 +116,7 @@ function webpFile(blob: File, prefix: string) {
 export function ProductFormModal({
   initialData,
   categories,
+  suppliers,
   variants: initialVariants,
   images: initialImages,
   saveProduct,
@@ -131,6 +135,7 @@ export function ProductFormModal({
           colorHex: variant.color_hex ?? "",
           size: variant.size,
           price: variant.price === null ? "" : String(variant.price),
+          initialStock: "",
           stockStatus: variant.stock_status === "pre_order" ? "preorder" : variant.stock_status,
         }))
       : [createEmptyVariant("initial-variant")],
@@ -522,20 +527,39 @@ export function ProductFormModal({
 
           <div className="grid gap-2 text-sm font-medium">
             <label htmlFor="product-category">Kategori (opsional)</label>
-            <SearchableSelect
+            <QuickAddSelect
               id="product-category"
-              ariaLabel="Kategori produk"
               name="category_id"
+              kind="category"
+              label="Kategori"
               placeholder="Tanpa kategori"
               searchPlaceholder="Cari kategori..."
-              defaultValue={initialData?.category_id ?? ""}
               options={[
-                { value: "", label: "Tanpa kategori" },
                 ...categories.map((category) => ({
                   value: category.id,
                   label: category.name,
                 })),
               ]}
+              value={initialData?.category_id ?? ""}
+              emptyLabel="Tanpa kategori"
+            />
+          </div>
+
+          <div className="grid gap-2 text-sm font-medium">
+            <label htmlFor="product-supplier">Supplier utama (opsional)</label>
+            <QuickAddSelect
+              id="product-supplier"
+              name="supplier_id"
+              kind="supplier"
+              label="Supplier"
+              placeholder="Tanpa supplier"
+              searchPlaceholder="Cari supplier..."
+              value={initialData?.supplier_id ?? ""}
+              emptyLabel="Tanpa supplier"
+              options={suppliers.map((supplier) => ({
+                value: supplier.id,
+                label: supplier.name,
+              }))}
             />
           </div>
 
@@ -592,7 +616,7 @@ export function ProductFormModal({
               name="description"
               defaultValue={initialData?.description ?? ""}
               placeholder="Ceritakan bahan, model, atau keunggulan produk."
-              className="min-h-24 rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="min-h-24 rounded-md border border-brand-slate/40 bg-card px-3 py-2 text-sm text-brand-navy placeholder:text-brand-slate/70 outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/40"
             />
           </label>
 
@@ -736,20 +760,27 @@ export function ProductFormModal({
                   placeholder="Pakai harga produk"
                 />
               </label>
-              <div className="grid gap-2 text-sm font-medium">
-                <label htmlFor={`variant-status-${variant.clientId}`}>Ketersediaan</label>
-                <SearchableSelect
-                  id={`variant-status-${variant.clientId}`}
-                  ariaLabel={`Ketersediaan pilihan ${index + 1}`}
-                  name="variant_stock_status"
-                  placeholder="Pilih ketersediaan"
-                  searchPlaceholder="Cari ketersediaan..."
-                  value={variant.stockStatus}
-                  onValueChange={(value) =>
-                    updateVariant(variant.clientId, { stockStatus: value as StockStatus })
-                  }
-                  options={stockStatuses}
-                />
+              <input type="hidden" name="variant_initial_stock" value={initialData ? "0" : variant.initialStock} />
+              <div className="grid content-start gap-2 text-sm font-medium">
+                {initialData ? "Stok saat ini" : "Stok awal (opsional)"}
+                {initialData ? (
+                  <span className="inline-flex w-fit rounded-full bg-brand-sage/20 px-3 py-1 text-xs font-semibold text-brand-navy">
+                    {variant.databaseId
+                      ? `${initialVariants.find((item) => item.id === variant.databaseId)?.stock ?? 0} pcs`
+                      : "0 pcs"}
+                  </span>
+                ) : (
+                  <Input
+                    type="number"
+                    name={`initial-stock-${variant.clientId}`}
+                    min={0}
+                    max={2147483647}
+                    step={1}
+                    value={variant.initialStock}
+                    onChange={(event) => updateVariant(variant.clientId, { initialStock: event.target.value })}
+                    placeholder="0"
+                  />
+                )}
               </div>
             </div>
           ))}
@@ -759,6 +790,9 @@ export function ProductFormModal({
           <Plus className="mr-2 size-4" />
           Tambah pilihan warna/ukuran
         </Button>
+        <p className="text-xs text-muted-foreground">
+          Stok yang sudah ada dikelola melalui menu Barang Masuk atau Barang Keluar. Stok awal saat membuat produk dicatat sebagai inbound otomatis.
+        </p>
       </section>
 
       <section className="space-y-4 border-t border-border pt-5">
@@ -920,7 +954,7 @@ export function ProductFormModal({
         </Button>
         <Button type="submit" disabled={busy}>
           {busy
-            ? "Menyimpan..."
+            ? <LoadingIndicator label="Menyimpan..." />
             : initialData || savedProductId
               ? "Simpan perubahan"
               : "Simpan produk"}

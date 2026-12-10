@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/catalog/product-card";
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
-import { getActiveCategories, getCatalogProducts } from "@/lib/services/catalog.service";
+import { getActiveCategories, getCatalogProducts, getStoreSettings } from "@/lib/services/catalog.service";
+import { getStoreDisplayName } from "@/lib/site-config";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -38,10 +39,12 @@ export async function CatalogPage({
       ? requestedSort
       : "latest";
   const stockFilter = stock === "ready" || stock === "preorder" ? stock : undefined;
-  const [categories, products] = await Promise.all([
+  const [categories, products, settings] = await Promise.all([
     getActiveCategories(),
     getCatalogProducts(category, search, stockFilter, minPrice, maxPrice, sort),
+    getStoreSettings(),
   ]);
+  const storeName = getStoreDisplayName(settings?.store_name);
   const query = new URLSearchParams();
   if (search) query.set("q", search);
   if (stockFilter) query.set("stok", stockFilter);
@@ -67,7 +70,7 @@ export async function CatalogPage({
     <section className="container py-12 md:py-16">
       <header className="flex flex-col gap-5 border-b border-border/60 pb-7 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-sage">Katalog Beau Canard</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-sage">Katalog {storeName}</p>
           <h1 className="mt-2 text-5xl font-semibold text-brand-navy md:text-7xl">Temukan produk pilihanmu</h1>
           <p className="mt-3 text-brand-slate">Telusuri koleksi berdasarkan kategori, stok, dan rentang harga.</p>
         </div>

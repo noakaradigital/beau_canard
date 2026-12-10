@@ -23,6 +23,8 @@ type SearchableSelectProps = {
   className?: string;
   triggerClassName?: string;
   onValueChange?: (value: string) => void;
+  addNewLabel?: string;
+  onAddNew?: () => void;
 };
 
 export function SearchableSelect({
@@ -38,6 +40,8 @@ export function SearchableSelect({
   className,
   triggerClassName,
   onValueChange,
+  addNewLabel,
+  onAddNew,
 }: SearchableSelectProps) {
   const generatedId = useId();
   const listboxId = `${generatedId}-options`;
@@ -115,7 +119,7 @@ export function SearchableSelect({
           if (event.key === "Escape") setOpen(false);
         }}
         className={cn(
-          "h-9 w-full cursor-pointer rounded-md border border-input bg-background px-3 pr-9 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+          "h-9 w-full cursor-pointer rounded-md border border-brand-slate/40 bg-card px-3 pr-9 text-sm text-brand-navy shadow-sm placeholder:text-brand-slate/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/40",
           triggerClassName,
         )}
       />
@@ -172,6 +176,19 @@ export function SearchableSelect({
               </p>
             )}
           </div>
+          {addNewLabel && onAddNew && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setQuery("");
+                onAddNew();
+              }}
+              className="w-full border-t border-border px-3 py-2.5 text-left text-sm font-semibold text-brand-navy hover:bg-brand-cream"
+            >
+              + {addNewLabel}
+            </button>
+          )}
         </div>
       )}
     </div>

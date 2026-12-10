@@ -175,7 +175,7 @@ export function CatalogFilters({
           }}
           placeholder="Cari nama produk"
           aria-label="Cari nama produk"
-          className="h-11 min-w-0 rounded-full border border-border bg-card px-5 outline-none focus:ring-2 focus:ring-brand-soft-blue"
+          className="h-11 min-w-0 rounded-full border border-brand-slate/40 bg-card px-5 text-brand-navy placeholder:text-brand-slate/70 outline-none focus:ring-2 focus:ring-brand-navy/40"
         />
         <SearchableSelect
           ariaLabel="Filter status stok"
@@ -184,7 +184,7 @@ export function CatalogFilters({
           value={stock ?? ""}
           onValueChange={(value) => updateFilters(value, sort)}
           className="sm:w-auto sm:min-w-48"
-          triggerClassName="h-11 rounded-full border-border bg-card px-5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-soft-blue"
+          triggerClassName="h-11 rounded-full border-brand-slate/40 bg-card px-5 text-sm text-brand-navy outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/40"
           options={[
             { value: "", label: "Semua status stok" },
             { value: "ready", label: "Ready Stock" },
@@ -215,7 +215,7 @@ export function CatalogFilters({
                 setMinPriceValue(value);
               }}
               placeholder="Tanpa batas minimum"
-              className="h-10 rounded-lg border border-border bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-brand-soft-blue"
+              className="h-10 rounded-lg border border-brand-slate/40 bg-card px-3 text-sm font-normal text-brand-navy outline-none focus:ring-2 focus:ring-brand-navy/40"
             />
           </label>
           <label className="grid gap-2 text-xs font-semibold text-brand-navy">
@@ -227,7 +227,7 @@ export function CatalogFilters({
                 setMaxPriceValue(value);
               }}
               placeholder="Tanpa batas maksimum"
-              className="h-10 rounded-lg border border-border bg-background px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-brand-soft-blue"
+              className="h-10 rounded-lg border border-brand-slate/40 bg-card px-3 text-sm font-normal text-brand-navy outline-none focus:ring-2 focus:ring-brand-navy/40"
             />
           </label>
         </div>
@@ -246,7 +246,7 @@ export function CatalogFilters({
             value={sort}
             onValueChange={(value) => updateFilters(stock ?? "", value)}
             className="min-w-[155px]"
-            triggerClassName="h-10 rounded-lg border-border bg-card px-3 text-sm text-brand-navy outline-none focus-visible:ring-2 focus-visible:ring-brand-soft-blue"
+            triggerClassName="h-10 rounded-lg border-brand-slate/40 bg-card px-3 text-sm text-brand-navy outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/40"
             options={[
               { value: "latest", label: "Terbaru" },
               { value: "price-asc", label: "Harga termurah" },
