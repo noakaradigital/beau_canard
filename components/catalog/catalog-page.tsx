@@ -70,19 +70,19 @@ export async function CatalogPage({
     <section className="container py-12 md:py-16">
       <header className="flex flex-col gap-5 border-b border-border/60 pb-7 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-sage">Katalog {storeName}</p>
-          <h1 className="mt-2 text-5xl font-semibold text-brand-navy md:text-7xl">Temukan produk pilihanmu</h1>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-slate">Katalog {storeName}</p>
+          <h1 className="mt-2 text-4xl font-semibold text-brand-navy md:text-6xl">Temukan produk pilihanmu</h1>
           <p className="mt-3 text-brand-slate">Telusuri koleksi berdasarkan kategori, stok, dan rentang harga.</p>
         </div>
-        <p className="shrink-0 rounded-lg bg-brand-cream px-4 py-3 text-sm font-semibold text-brand-navy">
+        <p className="shrink-0 rounded-full bg-brand-cloud-blue/65 px-4 py-3 text-sm font-semibold text-brand-navy">
           {products.length.toLocaleString("id-ID")} produk · {variantCount.toLocaleString("id-ID")} varian
         </p>
       </header>
 
-      <nav className="mt-6 flex gap-2 overflow-x-auto pb-2" aria-label="Kategori produk">
+      <nav className="mt-8 flex gap-2 overflow-x-auto pb-2" aria-label="Kategori produk">
         <Link
           href={`/katalog${currentFilters ? `?${currentFilters}` : ""}`}
-          className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${!category ? "bg-brand-navy text-white" : "border border-border bg-card text-brand-navy"}`}
+          className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${!category ? "bg-primary text-primary-foreground" : "border border-border bg-card text-brand-navy hover:bg-muted"}`}
         >
           Semua kategori
         </Link>
@@ -93,7 +93,7 @@ export async function CatalogPage({
             <Link
               key={item.id}
               href={`/katalog?${categoryParams.toString()}`}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${category === item.slug ? "bg-brand-navy text-white" : "border border-border bg-card text-brand-navy"}`}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${category === item.slug ? "bg-primary text-primary-foreground" : "border border-border bg-card text-brand-navy hover:bg-muted"}`}
             >
               {item.name}
             </Link>
@@ -118,7 +118,7 @@ export async function CatalogPage({
           ))}
         </div>
       ) : (
-        <div className="mt-10 rounded-lg bg-brand-cream px-6 py-16 text-center">
+        <div className="mt-8 rounded-2xl border border-border bg-card px-6 py-16 text-center">
           <p className="font-heading text-2xl font-semibold text-brand-navy">Produk tidak ditemukan</p>
           <p className="mt-2 text-sm text-brand-slate">Coba kata kunci, kategori, atau status stok lain.</p>
         </div>

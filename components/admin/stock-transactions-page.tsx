@@ -25,7 +25,7 @@ export async function StockTransactionsPage({
       .select("id,reference_no,type,transaction_date,supplier_id,customer_id,party_name,notes,supplier:suppliers(name,phone,address),customer:customers(name,phone,address),items:stock_transaction_items(id,variant_id,qty,unit_price,variant:product_variants(color_name,size,product:products(name)))")
       .eq("type", type)
       .order("transaction_date", { ascending: false }),
-    supabase.from("store_settings").select("store_name,whatsapp_number,address,timezone").eq("id", 1).maybeSingle(),
+    supabase.from("store_settings").select("store_name,logo_url,whatsapp_number,address,instagram_url,shopee_url,tiktok_url,timezone").eq("id", 1).maybeSingle(),
   ]);
   if (variantsResult.error) throw variantsResult.error;
   if (suppliersResult.error) throw suppliersResult.error;
@@ -56,8 +56,14 @@ export async function StockTransactionsPage({
         initialVariantId={params.variant ?? ""}
         store={{
           name: getStoreDisplayName(storeSettingsResult.data?.store_name),
+          logoUrl: storeSettingsResult.data?.logo_url ?? "/images/logo.jpeg",
           phone: storeSettingsResult.data?.whatsapp_number ?? null,
           address: storeSettingsResult.data?.address ?? null,
+          socials: [
+            storeSettingsResult.data?.instagram_url ? `Instagram: ${storeSettingsResult.data.instagram_url}` : "",
+            storeSettingsResult.data?.shopee_url ? `Shopee: ${storeSettingsResult.data.shopee_url}` : "",
+            storeSettingsResult.data?.tiktok_url ? `TikTok: ${storeSettingsResult.data.tiktok_url}` : "",
+          ].filter(Boolean),
         }}
         timeZone={storeSettingsResult.data?.timezone ?? DEFAULT_STORE_TIME_ZONE}
       />

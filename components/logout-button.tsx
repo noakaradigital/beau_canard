@@ -17,7 +17,7 @@ export function LogoutButton() {
   return (
     <Button
       variant="outline"
-      className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
+      className="border-brand-navy/20 bg-white/70 text-brand-navy hover:bg-white hover:text-brand-navy"
       onClick={logout}
     >
       Keluar

@@ -74,7 +74,13 @@ export function StockTransactionManager({
   transactions: TransactionRow[];
   forcedType: "inbound" | "outbound";
   initialVariantId?: string;
-  store: { name: string; phone: string | null; address: string | null };
+  store: {
+    name: string;
+    logoUrl: string | null;
+    phone: string | null;
+    address: string | null;
+    socials: string[];
+  };
   timeZone: string;
 }) {
   const router = useRouter();
@@ -285,7 +291,7 @@ export function StockTransactionManager({
           onClick={() => setSort((current) => current.key === key
             ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
             : { key, direction: key === "date" ? "desc" : "asc" })}
-          className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-brand-navy hover:text-brand-plum"
+          className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-brand-navy hover:text-brand-slate"
         >
           {label}
           {!active
@@ -454,7 +460,7 @@ export function StockTransactionManager({
         <Card className="overflow-hidden border-brand-soft-blue/70 shadow-sm">
           <Table className="min-w-[1120px]">
             <TableHeader>
-              <TableRow className="bg-brand-cream/70 hover:bg-brand-cream/70">
+              <TableRow className="bg-brand-cloud-blue/70 hover:bg-brand-cloud-blue/70">
                 {sortHeader(`Tanggal & jam (${getStoreTimeZoneLabel(timeZone)})`, "date")}
                 {sortHeader("No. referensi", "reference")}
                 {sortHeader("Tipe", "type")}
@@ -472,7 +478,7 @@ export function StockTransactionManager({
                   <TableRow key={transaction.id}>
                     <TableCell className="whitespace-nowrap">{formatTransactionDateTime(transaction.transaction_date, timeZone)}</TableCell>
                     <TableCell className="font-mono text-xs">{transaction.reference_no}</TableCell>
-                    <TableCell><span className="rounded-full bg-brand-sage/20 px-2.5 py-1 text-xs font-semibold text-brand-navy">{transaction.type === "inbound" ? "Masuk" : "Keluar"}</span></TableCell>
+                    <TableCell><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${transaction.type === "inbound" ? "bg-brand-mint/50 text-brand-navy" : "bg-brand-soft-plum/55 text-brand-navy"}`}>{transaction.type === "inbound" ? "Masuk" : "Keluar"}</span></TableCell>
                     <TableCell>{party}</TableCell>
                     <TableCell>{transaction.items.length}</TableCell>
                     <TableCell>{totalQty} pcs</TableCell>

@@ -25,11 +25,11 @@ export default async function LandingPageLayout({
 }: Readonly<{ children: React.ReactNode; modal: React.ReactNode }>) {
   const settings = await getStoreSettings();
   return (
-    <>
+    <div className="landing-site flex min-h-screen flex-col">
       <SiteHeader settings={settings} />
-      <main className="flex-1">{children}</main>
+      <main className="landing-main flex-1">{children}</main>
       <SiteFooter settings={settings} />
       {modal}
-    </>
+    </div>
   );
 }

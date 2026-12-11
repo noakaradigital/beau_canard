@@ -4,37 +4,40 @@
 
 @layer base {
   :root {
-    /* Brand palette (moodboard #1, #2, #3) */
-    --bc-navy: 209 39% 19%;        /* #1E3143 deep navy */
-    --bc-slate: 217 21% 25%;       /* #2F3C4E slate navy */
-    --bc-plum: 331 31% 19%;        /* #3F2232 plum */
-    --bc-gold: 52 85% 53%;         /* #EED224 golden yellow */
-    --bc-soft-blue: 211 30% 74%;   /* #A9BDD2 soft blue */
-    --bc-soft-plum: 322 20% 79%;   /* #D6C0CD soft plum */
-    --bc-pastel-gold: 51 83% 76%;  /* #F6E58D pastel gold */
-    --bc-sage: 113 12% 62%;        /* #8FAF8B sage green (approx.) */
-    --bc-cream: 30 43% 91%;        /* #F3E8DC cream */
+    --bc-navy: 210 39% 19%;
+    --bc-slate: 216 25% 29%;
+    --bc-plum: 331 31% 25%;
+    --bc-gold: 47 86% 69%;
+    --bc-cornflower: 209 51% 65%;
+    --bc-soft-blue: 211 31% 74%;
+    --bc-cloud-blue: 210 29% 92%;
+    --bc-soft-plum: 331 22% 80%;
+    --bc-mint: 173 34% 68%;
+    --bc-lavender: 261 30% 82%;
+    --bc-apricot: 29 70% 68%;
+    --bc-pastel-gold: 51 83% 76%;
+    --bc-sage: 113 18% 62%;
+    --bc-cream: 32 48% 92%;
 
-    /* shadcn tokens (dipakai komponen bawaan starter) */
-    --background: 33 100% 97%;
-    --foreground: 209 39% 19%;
+    --background: 35 100% 98%;
+    --foreground: 210 39% 19%;
     --card: 0 0% 100%;
-    --card-foreground: 209 39% 19%;
+    --card-foreground: 210 39% 19%;
     --popover: 0 0% 100%;
-    --popover-foreground: 209 39% 19%;
-    --primary: 209 39% 19%;
+    --popover-foreground: 210 39% 19%;
+    --primary: 210 39% 19%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 211 30% 74%;
-    --secondary-foreground: 209 39% 19%;
-    --muted: 30 43% 91%;
-    --muted-foreground: 217 15% 40%;
-    --accent: 51 83% 76%;
-    --accent-foreground: 209 39% 19%;
-    --destructive: 0 72% 45%;
+    --secondary: 32 48% 92%;
+    --secondary-foreground: 210 39% 19%;
+    --muted: 32 42% 95%;
+    --muted-foreground: 216 25% 32%;
+    --accent: 210 29% 92%;
+    --accent-foreground: 210 39% 19%;
+    --destructive: 4 76% 42%;
     --destructive-foreground: 0 0% 100%;
-    --border: 211 25% 84%;
-    --input: 211 25% 84%;
-    --ring: 211 30% 60%;
+    --border: 30 25% 88%;
+    --input: 30 20% 84%;
+    --ring: 210 39% 19%;
     --radius: 1rem;
   }
 
@@ -48,5 +51,60 @@
 
   h1, h2, h3, h4 {
     @apply font-heading uppercase tracking-tight;
+  }
+}
+
+@layer components {
+  .landing-site {
+    color: hsl(var(--foreground));
+  }
+
+  .landing-main {
+    background-color: hsl(var(--background));
+  }
+
+  .landing-page-section {
+    padding-block: 3rem;
+  }
+
+  .landing-page-section-soft {
+    background-color: hsl(var(--bc-cream) / 0.42);
+  }
+
+  .landing-page-section-white {
+    background-color: hsl(var(--card));
+  }
+}
+
+[data-invoice-print] {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  [data-invoice-print],
+  [data-invoice-print] * {
+    visibility: visible !important;
+  }
+
+  [data-invoice-print] {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+    display: block !important;
+    width: 100% !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #1e3143 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

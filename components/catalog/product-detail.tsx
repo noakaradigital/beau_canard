@@ -43,7 +43,12 @@ export function ProductDetail({
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
   const [inquiryError, setInquiryError] = useState<string | null>(null);
   const selectedVariant = variants.find((variant) => variant.id === selectedVariantId);
+  const selectedStockTone = "bg-brand-cloud-blue/65 text-brand-navy";
   const selectedColorName = selectedVariant?.color_name;
+  const normalizedBadge = product.badge_text?.toLocaleLowerCase("id") ?? "";
+  const badgeTone = normalizedBadge.includes("promo") || normalizedBadge.includes("diskon")
+    ? "bg-brand-pastel-gold text-brand-navy"
+    : "bg-brand-cloud-blue text-brand-navy";
   const colorOptions = useMemo(
     () =>
       Array.from(
@@ -195,7 +200,7 @@ export function ProductDetail({
         ) : (
           <Link
             href="/katalog"
-            className="text-sm font-semibold text-brand-plum underline underline-offset-4 md:col-span-2"
+            className="text-sm font-semibold text-brand-navy underline underline-offset-4 md:col-span-2"
           >
             Kembali ke katalog
           </Link>
@@ -218,7 +223,7 @@ export function ProductDetail({
             )}
             {galleryImages.length > 1 && (
               <>
-                <span className="absolute right-3 top-3 rounded-md bg-brand-navy/85 px-2.5 py-1 text-xs font-semibold text-white">
+                <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-brand-navy shadow-sm">
                   {selectedImageIndex + 1}/{galleryImages.length}
                 </span>
                 <button
@@ -254,7 +259,7 @@ export function ProductDetail({
                       onClick={() => chooseImage(image)}
                       aria-label={`Tampilkan foto ${index + 1} ${product.name}`}
                       aria-pressed={selectedImage?.id === image.id}
-                      className={`relative size-16 overflow-hidden rounded-lg border-2 bg-brand-cream sm:size-20 ${selectedImage?.id === image.id ? "border-brand-gold" : "border-transparent"}`}
+                      className={`relative size-16 overflow-hidden rounded-lg border-2 bg-brand-cream sm:size-20 ${selectedImage?.id === image.id ? "border-brand-cornflower-blue" : "border-transparent"}`}
                     >
                       <Image
                         src={image.thumbnail_url || image.image_url}
@@ -279,7 +284,7 @@ export function ProductDetail({
             {product.name}
           </h1>
           {product.badge_text && (
-            <span className="mt-3 inline-block rounded-lg bg-brand-cream px-3 py-2 text-xs font-semibold text-brand-navy">
+            <span className={`mt-3 inline-block rounded-full px-3 py-2 text-xs font-bold uppercase tracking-wide ${badgeTone}`}>
               {product.badge_text}
             </span>
           )}
@@ -302,11 +307,11 @@ export function ProductDetail({
                     type="button"
                     onClick={() => chooseColor(color.name)}
                     aria-pressed={selectedColorName === color.name}
-                    className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${selectedColorName === color.name ? "border-brand-navy bg-brand-cream" : "border-border bg-card"}`}
+                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm transition-colors ${selectedColorName === color.name ? "border-brand-cornflower-blue bg-brand-cornflower-blue/20" : "border-border bg-card hover:bg-brand-cream"}`}
                   >
                     <span
                       aria-hidden="true"
-                      className="size-4 rounded-full border border-brand-navy/20"
+                      className="size-4 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(30,49,67,0.22)]"
                       style={{ backgroundColor: color.hex ?? "#FFFFFF" }}
                     />
                     {color.name}
@@ -323,7 +328,7 @@ export function ProductDetail({
                       type="button"
                       onClick={() => chooseVariant(variant.id)}
                       aria-pressed={selectedVariantId === variant.id}
-                      className={`rounded-lg border px-3 py-2 text-sm ${selectedVariantId === variant.id ? "border-brand-navy bg-brand-navy text-white" : "border-border bg-card text-brand-navy"}`}
+                      className={`rounded-full border px-3 py-2 text-sm transition-colors ${selectedVariantId === variant.id ? "border-brand-cornflower-blue bg-brand-cornflower-blue/25 text-brand-navy" : "border-border bg-card text-brand-navy hover:bg-brand-cream"}`}
                     >
                       {variant.size}
                       <span className="ml-2 text-xs opacity-80">{stockLabel(variant.stock_status, variant.stock)}</span>
@@ -335,7 +340,7 @@ export function ProductDetail({
           )}
 
           {selectedVariant && (
-            <p className="mt-4 text-sm font-semibold text-brand-slate">
+            <p className={`mt-4 inline-flex rounded-full px-3 py-1.5 text-sm font-bold ${selectedStockTone}`}>
               {stockLabel(selectedVariant.stock_status, selectedVariant.stock)}
             </p>
           )}
@@ -353,7 +358,7 @@ export function ProductDetail({
               <button
                 type="button"
                 onClick={() => setSizeChartOpen(true)}
-                className="mt-5 text-sm font-semibold text-brand-plum underline underline-offset-4"
+                className="mt-5 text-sm font-semibold text-brand-navy underline underline-offset-4"
               >
                 Lihat Size Chart
               </button>
@@ -400,7 +405,7 @@ export function ProductDetail({
             type="button"
             onClick={orderOnWhatsApp}
             disabled={!canOrder}
-            className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-navy px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-plum disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#25D366] px-6 text-sm font-bold text-brand-navy transition-colors hover:bg-[#20C45A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <SocialIcon name="whatsapp" className="mr-2 size-5" />
             Pesan via WhatsApp

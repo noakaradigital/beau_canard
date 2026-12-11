@@ -8,15 +8,13 @@ export async function Hero() {
   const storeName = getStoreDisplayName(settings?.store_name);
 
   return (
-    <section className="relative isolate overflow-hidden border-b border-border/60">
+    <section className="relative isolate overflow-hidden border-b border-border bg-background">
       {/* Komposisi lingkaran dekoratif ala moodboard */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-32 -top-20 -z-10 size-80 sm:-right-24 sm:size-96 md:-right-28 md:top-1/2 md:size-[30rem] md:-translate-y-1/2 lg:right-[4%] lg:size-[34rem]"
+        className="pointer-events-none absolute -right-20 -top-8 -z-10 size-56 sm:-right-24 sm:size-72 md:-right-28 md:top-1/2 md:size-[30rem] md:-translate-y-1/2 lg:right-[4%] lg:size-[34rem]"
       >
-        {/* Cincin luar */}
-        <div className="absolute inset-0 rounded-full border border-brand-gold/50" />
-        {/* Lingkaran utama */}
+        <div className="absolute inset-0 rounded-full border border-brand-gold/70" />
         <div className="absolute inset-[9%] translate-x-[4%] translate-y-[3%] rounded-full bg-brand-soft-plum" />
         {settings?.hero_image_url && (
           <div className="absolute inset-[22%] overflow-hidden rounded-full">
@@ -30,11 +28,9 @@ export async function Hero() {
             />
           </div>
         )}
-        {/* Cincin dalam */}
-        <div className="absolute inset-[22%] rounded-full border border-white/70" />
-        {/* Aksen kecil */}
-        <div className="absolute bottom-[12%] left-[6%] size-[18%] rounded-full bg-brand-pastel-gold shadow-soft" />
-        <div className="absolute left-[14%] top-[14%] size-3 rounded-full bg-brand-gold" />
+        <div className="absolute inset-[22%] rounded-full border border-white/80" />
+        <div className="absolute bottom-[12%] left-[6%] size-[16%] rounded-full bg-brand-pastel-gold shadow-soft" />
+        <div className="absolute left-[3%] top-[14%] size-[2.5%] rounded-full bg-brand-gold" />
       </div>
 
       <div className="container flex min-h-[32rem] flex-col justify-center py-20 sm:py-24 md:min-h-[38rem] lg:min-h-[42rem]">
@@ -44,7 +40,7 @@ export async function Hero() {
             <span className="size-1.5 rounded-full bg-brand-gold" />
           </span>
 
-          <h1 className="font-heading text-[clamp(3.75rem,13vw,8rem)] font-semibold leading-[0.92] tracking-tight text-brand-navy">
+          <h1 className="max-w-[7ch] font-heading text-[clamp(3.75rem,13vw,8rem)] font-semibold leading-[0.92] tracking-tight text-brand-navy">
             {settings?.hero_title || storeName}
           </h1>
 
@@ -53,7 +49,7 @@ export async function Hero() {
           </p>
 
           <div className="mt-10">
-            <CtaButton href="/katalog" variant="sage">
+            <CtaButton href="/katalog" variant="primary">
               Shop Our Collection
             </CtaButton>
           </div>

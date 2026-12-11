@@ -32,14 +32,14 @@ export function AdminNavigation({
   return (
     <nav
       aria-label="Navigasi admin"
-      className="mb-6 rounded-xl bg-brand-navy p-3 text-sm text-white shadow-sm sm:mb-8 sm:p-2"
+      className="mb-6 rounded-2xl border border-brand-soft-blue/70 bg-brand-cloud-blue p-3 text-sm text-brand-navy shadow-sm sm:mb-8 sm:p-2"
     >
       <button
         type="button"
         aria-expanded={isOpen}
         aria-controls="admin-navigation-links"
         aria-label={isOpen ? "Tutup navigasi admin" : "Buka navigasi admin"}
-        className="flex h-10 w-full items-center justify-between rounded-md px-2 text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:hidden"
+        className="flex h-10 w-full items-center justify-between rounded-full px-3 text-brand-navy hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
         onClick={() => setIsOpen((open) => !open)}
       >
         <span className="font-semibold">Menu admin</span>
@@ -47,11 +47,11 @@ export function AdminNavigation({
       </button>
       <div
         id="admin-navigation-links"
-        className={`${isOpen ? "grid" : "hidden"} mt-2 gap-1 border-t border-white/15 pt-3 sm:mt-0 sm:flex sm:items-center sm:gap-1 sm:border-0 sm:pt-0`}
+        className={`${isOpen ? "grid" : "hidden"} mt-2 gap-1 border-t border-brand-navy/10 pt-3 sm:mt-0 sm:flex sm:items-center sm:gap-1 sm:border-0 sm:pt-0`}
       >
         <Link
           href="/admin"
-          className="flex min-w-0 items-center gap-2 rounded-md px-2 py-2 font-semibold text-white sm:mr-2"
+          className="flex min-w-0 items-center gap-2 rounded-full px-2 py-2 font-semibold text-brand-navy sm:mr-2"
           onClick={() => setIsOpen(false)}
         >
           {settings?.logo_url && (
@@ -77,8 +77,8 @@ export function AdminNavigation({
                 aria-current={active ? "page" : undefined}
                 className={`shrink-0 rounded-md px-3 py-2 transition-colors sm:px-4 ${
                   active
-                    ? "bg-white text-brand-navy"
-                    : "text-white/90 hover:bg-white/10 hover:text-white"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-brand-navy/85 hover:bg-white/75 hover:text-brand-navy"
                 }`}
                 onClick={() => setIsOpen(false)}
               >
@@ -87,7 +87,7 @@ export function AdminNavigation({
             );
           })}
         </div>
-        <div className="flex shrink-0 justify-end border-t border-white/15 pt-3 sm:border-0 sm:pt-0">
+        <div className="flex shrink-0 justify-end border-t border-brand-navy/10 pt-3 sm:border-0 sm:pt-0">
           <LogoutButton />
         </div>
       </div>

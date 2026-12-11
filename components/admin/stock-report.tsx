@@ -386,7 +386,7 @@ export function StockReport({
       <Card className="overflow-x-auto border-brand-soft-blue/70 shadow-sm">
         <Table className="min-w-[1250px]">
           <TableHeader>
-            <TableRow className="bg-brand-cream/70 hover:bg-brand-cream/70">
+            <TableRow className="bg-brand-cloud-blue/70 hover:bg-brand-cloud-blue/70">
               {columns.map((column) => (
                 <TableHead
                   key={column.key}
@@ -395,7 +395,7 @@ export function StockReport({
                   <button
                     type="button"
                     onClick={() => sortBy(column.key)}
-                    className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-brand-navy hover:text-brand-plum"
+                    className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-brand-navy hover:text-brand-slate"
                   >
                     {column.label}
                     {sort.key !== column.key
@@ -413,7 +413,7 @@ export function StockReport({
               <TableRow key={row.itemId}>
                 <TableCell className="whitespace-nowrap">{formatTransactionDateTime(row.date, timeZone)}</TableCell>
                 <TableCell className="font-mono text-xs">{row.reference}</TableCell>
-                <TableCell><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${row.type === "inbound" ? "bg-brand-sage/20 text-brand-navy" : "bg-brand-soft-plum/50 text-brand-plum"}`}>{row.type === "inbound" ? "Masuk" : "Keluar"}</span></TableCell>
+                <TableCell><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${row.type === "inbound" ? "bg-brand-mint/50 text-brand-navy" : "bg-brand-soft-plum/55 text-brand-navy"}`}>{row.type === "inbound" ? "Masuk" : "Keluar"}</span></TableCell>
                 <TableCell className="font-medium">{row.product}</TableCell>
                 <TableCell>{row.color} / {row.size}</TableCell>
                 <TableCell>{row.party}</TableCell>

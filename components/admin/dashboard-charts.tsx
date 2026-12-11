@@ -4,7 +4,7 @@ type TrendPoint = { date: string; inbound: number; outbound: number };
 type ProductPoint = { name: string; qty: number };
 type CategoryPoint = { name: string; stock: number };
 
-const colors = ["#1E3143", "#8FAF8B", "#EED224", "#A9BDD2", "#3F2232", "#D6C0CD"];
+const colors = ["#78A9D4", "#91C9C2", "#B5A4D8", "#F4D56B", "#D99CB8", "#E9A66F"];
 
 export function DashboardCharts({
   trend,
@@ -34,13 +34,13 @@ export function DashboardCharts({
             <p className="mt-1 text-xs text-muted-foreground">Jumlah unit per hari · 30 hari terakhir</p>
           </div>
           <div className="flex gap-4 text-xs font-medium">
-            <span className="inline-flex items-center gap-2"><i className="size-2.5 rounded-sm bg-brand-navy" /> Masuk</span>
-            <span className="inline-flex items-center gap-2"><i className="size-2.5 rounded-sm bg-brand-sage" /> Keluar</span>
+            <span className="inline-flex items-center gap-2"><i className="size-2.5 rounded-sm bg-brand-mint" /> Masuk</span>
+            <span className="inline-flex items-center gap-2"><i className="size-2.5 rounded-sm bg-brand-soft-plum" /> Keluar</span>
           </div>
         </div>
         <div className="mt-5 overflow-x-auto">
           <svg viewBox={`0 0 ${Math.max(740, trend.length * 25)} 220`} role="img" aria-label="Grafik unit inbound dan outbound per hari" className="h-56 min-w-[740px] w-full">
-            <line x1="30" y1="185" x2={Math.max(730, trend.length * 25 - 10)} y2="185" stroke="#A9BDD2" />
+            <line x1="30" y1="185" x2={Math.max(730, trend.length * 25 - 10)} y2="185" stroke="#D8E1EA" />
             {trend.map((point, index) => {
               const x = 38 + index * 24;
               const barHeightIn = point.inbound / maxTrend * 150;
@@ -48,8 +48,8 @@ export function DashboardCharts({
               return (
                 <g key={point.date}>
                   <title>{point.date}: masuk {point.inbound}, keluar {point.outbound} unit</title>
-                  <rect x={x} y={185 - barHeightIn} width="8" height={barHeightIn} rx="2" fill="#1E3143" />
-                  <rect x={x + 9} y={185 - barHeightOut} width="8" height={barHeightOut} rx="2" fill="#8FAF8B" />
+                  <rect x={x} y={185 - barHeightIn} width="8" height={barHeightIn} rx="2" fill="#91C9C2" />
+                  <rect x={x + 9} y={185 - barHeightOut} width="8" height={barHeightOut} rx="2" fill="#D99CB8" />
                   {index % 5 === 0 && <text x={x} y="205" fontSize="9" fill="#2F3C4E">{point.date.slice(5)}</text>}
                 </g>
               );
@@ -65,7 +65,7 @@ export function DashboardCharts({
           {topProducts.length ? topProducts.map((item, index) => (
             <div key={item.name} title={`${item.name}: ${item.qty} pcs`}>
               <div className="mb-1 flex justify-between gap-3 text-sm"><span className="truncate">{index + 1}. {item.name}</span><strong className="shrink-0 text-brand-navy">{item.qty} pcs</strong></div>
-              <div className="h-2 overflow-hidden rounded-full bg-brand-cream"><div className="h-full rounded-full bg-brand-navy transition-all" style={{ width: `${item.qty / maxProduct * 100}%` }} /></div>
+              <div className="h-2 overflow-hidden rounded-full bg-brand-cloud-blue/70"><div className="h-full rounded-full bg-brand-cornflower-blue transition-all" style={{ width: `${item.qty / maxProduct * 100}%` }} /></div>
             </div>
           )) : <p className="py-8 text-center text-sm text-muted-foreground">Belum ada data outbound.</p>}
         </div>

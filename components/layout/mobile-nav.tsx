@@ -32,7 +32,7 @@ export function MobileNav({ items }: { items: readonly NavItem[] }) {
               <li key={item.href} className="py-0.5">
                 <Link
                   href={item.href}
-                  className="block rounded-xl px-4 py-3 font-body text-sm font-semibold transition-colors hover:bg-muted hover:text-brand-plum"
+                  className="block rounded-xl px-4 py-3 font-body text-sm font-semibold transition-colors hover:bg-muted hover:text-brand-navy"
                   onClick={() => setIsOpen(false)}
                 >
                   {item.label}

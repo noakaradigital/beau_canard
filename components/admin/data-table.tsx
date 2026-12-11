@@ -87,7 +87,7 @@ export function AdminDataTable({
       </div>
       <Table className="min-w-[720px]">
         <TableHeader>
-          <TableRow className="bg-brand-cream/70 hover:bg-brand-cream/70">
+          <TableRow className="bg-brand-cloud-blue/70 hover:bg-brand-cloud-blue/70">
             {columns.map((column) => {
               const nextDirection =
                 sort === column.sortKey && direction === "asc" ? "desc" : "asc";
@@ -96,7 +96,7 @@ export function AdminDataTable({
                   {column.sortKey ? (
                     <Link
                       href={pageHref(1, column.sortKey, nextDirection)}
-                      className="inline-flex items-center gap-1 hover:text-brand-plum"
+                      className="inline-flex items-center gap-1 hover:text-brand-slate"
                     >
                       {column.label}
                       {sort === column.sortKey && (

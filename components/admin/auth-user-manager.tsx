@@ -89,7 +89,7 @@ export function AuthUserManager({ timeZone }: { timeZone: string }) {
           onClick={() => setSort((current) => current.key === key
             ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
             : { key, direction: key === "created_at" ? "desc" : "asc" })}
-          className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-brand-navy hover:text-brand-plum"
+          className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-brand-navy hover:text-brand-slate"
         >
           {label}
           {!active
@@ -190,7 +190,7 @@ export function AuthUserManager({ timeZone }: { timeZone: string }) {
           <Card className="overflow-hidden border-brand-soft-blue/70 shadow-none">
             <Table className="min-w-[700px]">
               <TableHeader>
-                <TableRow className="bg-brand-cream/70 hover:bg-brand-cream/70">
+                <TableRow className="bg-brand-cloud-blue/70 hover:bg-brand-cloud-blue/70">
                   {sortHeader("Email", "email")}
                   {sortHeader("Dibuat", "created_at")}
                   {sortHeader("Login terakhir", "last_sign_in_at")}

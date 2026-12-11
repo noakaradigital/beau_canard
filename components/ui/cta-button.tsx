@@ -5,20 +5,19 @@ import { cn } from "@/lib/utils";
 type CtaButtonProps = {
   href: string;
   children: React.ReactNode;
-  variant?: "sage" | "blue" | "navy";
+  variant?: "primary" | "whatsapp";
   className?: string;
 };
 
 const variants = {
-  sage: "bg-brand-sage text-white hover:bg-brand-sage/90",
-  blue: "bg-brand-soft-blue text-brand-navy hover:bg-brand-soft-blue/90",
-  navy: "bg-brand-navy text-white hover:bg-brand-slate",
+  primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+  whatsapp: "bg-[#25D366] text-brand-navy hover:bg-[#20C45A]",
 };
 
 export function CtaButton({
   href,
   children,
-  variant = "navy",
+  variant = "primary",
   className,
 }: CtaButtonProps) {
   return (

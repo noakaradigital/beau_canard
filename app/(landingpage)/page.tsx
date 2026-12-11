@@ -40,9 +40,13 @@ export default async function HomePage() {
     <>
       <Hero />
 
-      <section aria-labelledby="koleksi-kategori" className="container py-16 md:pb-4 md:pt-24">
-        <header className="max-w-xl border-b border-border/60 pb-7">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-sage">Jelajahi pilihan</p>
+      <section
+        aria-labelledby="koleksi-kategori"
+        className="landing-page-section landing-page-section-soft"
+      >
+        <div className="container">
+        <header className="max-w-xl border-b border-border/70 pb-6">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-slate">Jelajahi pilihan</p>
           <h2 id="koleksi-kategori" className="mt-3 font-heading text-4xl font-semibold text-brand-navy md:text-5xl">
             Koleksi kategori
           </h2>
@@ -53,13 +57,13 @@ export default async function HomePage() {
               <li key={category.id}>
                 <Link
                   href={`/katalog?kategori=${encodeURIComponent(category.slug)}`}
-                  className="group block h-full rounded-2xl border border-border/70 bg-card px-6 py-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-sage motion-reduce:transition-none motion-reduce:transform-none"
+                  className="group block h-full rounded-2xl border border-border/70 bg-white px-6 py-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-cornflower-blue/70 hover:bg-brand-cloud-blue/20 motion-reduce:transition-none motion-reduce:transform-none"
                 >
                   <h3 className="font-heading text-xl font-semibold text-brand-navy">{category.name}</h3>
                   {category.description && (
                     <p className="mt-2 text-sm leading-6 text-brand-slate">{category.description}</p>
                   )}
-                  <span className="mt-4 inline-block text-sm font-semibold text-brand-plum underline-offset-4 group-hover:underline">
+                  <span className="mt-4 inline-block text-sm font-semibold text-brand-navy underline-offset-4 group-hover:underline">
                     Lihat koleksi
                   </span>
                 </Link>
@@ -67,17 +71,22 @@ export default async function HomePage() {
             ))}
           </ul>
         ) : (
-          <p className="mt-8 rounded-2xl bg-brand-cream px-6 py-8 text-center text-brand-slate">
+          <p className="mt-8 rounded-2xl bg-white/80 px-6 py-8 text-center text-brand-slate">
             Kategori akan segera hadir.
           </p>
         )}
+      </div>
       </section>
 
-      <section aria-labelledby="produk-unggulan" className="container py-16 md:py-20">
-        <header className="flex flex-col gap-5 border-b border-border/60 pb-8 sm:flex-row sm:items-end sm:justify-between">
+      <section
+        aria-labelledby="produk-unggulan"
+        className="landing-page-section landing-page-section-white"
+      >
+        <div className="container">
+        <header className="flex flex-col gap-5 border-b border-border/70 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl">
-            <p className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.18em] text-brand-sage">
-              <span aria-hidden className="h-px w-8 bg-brand-gold" />
+            <p className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.18em] text-brand-slate">
+              <span aria-hidden className="h-px w-8 bg-brand-cornflower-blue" />
               {storeName}
             </p>
             <h2
@@ -92,7 +101,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/katalog"
-            className="group inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-brand-navy/20 px-5 text-sm font-semibold text-brand-navy transition-colors hover:border-brand-navy hover:bg-brand-navy hover:text-white sm:self-auto"
+            className="group inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:self-auto"
           >
             Lihat semua
             <span className="sr-only"> produk {storeName}</span>
@@ -104,7 +113,7 @@ export default async function HomePage() {
         </header>
 
         {products.length ? (
-          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
             {products.map((product) => (
               <li key={product.id} className="min-w-0">
                 <ProductCard product={product} />
@@ -116,31 +125,33 @@ export default async function HomePage() {
             Koleksi baru akan segera hadir.
           </p>
         )}
+      </div>
       </section>
 
       {wholesaleHref && (
-        <section aria-labelledby="ajakan-belanja" className="container">
-          <div className="relative isolate overflow-hidden rounded-3xl bg-brand-cream px-6 py-14 text-center md:py-20">
-            <div
-              aria-hidden
-              className="absolute -left-16 -top-16 -z-10 size-48 rounded-full bg-brand-soft-plum"
-            />
-            <div
-              aria-hidden
-              className="absolute -bottom-24 -right-16 -z-10 size-64 rounded-full border border-brand-gold/60"
-            />
-            <h2
-              id="ajakan-belanja"
-              className="text-balance font-heading text-3xl font-semibold text-brand-navy md:text-4xl"
-            >
-              Temukan favorit Anda di {storeName}
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-brand-slate">
-              Hubungi kami melalui WhatsApp untuk informasi pemesanan grosir dan partai besar.
-            </p>
-            <div className="mt-8 flex justify-center">
-              <CtaButton href={wholesaleHref} variant="sage">
-                <SocialIcon name="whatsapp" className="size-4" />
+        <section aria-labelledby="ajakan-belanja" className="landing-page-section">
+          <div className="container">
+            <div className="flex flex-col gap-7 rounded-3xl border border-border bg-card px-6 py-9 shadow-sm sm:px-10 md:flex-row md:items-center md:justify-between md:px-12 md:py-10">
+              <div className="max-w-2xl">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-slate">
+                  Layanan pelanggan
+                </p>
+                <h2
+                  id="ajakan-belanja"
+                  className="mt-2 text-balance font-heading text-3xl font-semibold text-brand-navy md:text-4xl"
+                >
+                  Temukan favorit Anda di {storeName}
+                </h2>
+                <p className="mt-3 max-w-xl leading-6 text-brand-slate">
+                  Hubungi kami melalui WhatsApp untuk informasi pemesanan grosir dan partai besar.
+                </p>
+              </div>
+              <CtaButton
+                href={wholesaleHref}
+                variant="whatsapp"
+                className="min-h-12 shrink-0 justify-center px-6"
+              >
+                <SocialIcon name="whatsapp" className="size-5" />
                 Tanya Grosir via WhatsApp
               </CtaButton>
             </div>

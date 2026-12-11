@@ -26,7 +26,7 @@ export function SiteHeader({ settings }: { settings: StoreSettings | null }) {
             className={`size-9 object-contain transition-transform duration-300 group-hover/logo:scale-105 motion-reduce:transform-none md:size-10 ${
               settings?.logo_url
                 ? "rounded-md"
-                : "rounded-full object-cover ring-1 ring-brand-gold/40"
+                : "rounded-full object-cover ring-1 ring-brand-gold/60"
             }`}
           />
           <span className="font-heading text-xl font-semibold uppercase tracking-tight text-brand-navy sm:text-2xl">
@@ -40,7 +40,7 @@ export function SiteHeader({ settings }: { settings: StoreSettings | null }) {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="relative block py-2 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand-gold after:transition-transform after:duration-300 hover:text-brand-plum hover:after:scale-x-100 focus-visible:after:scale-x-100"
+                  className="relative block py-2 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand-gold after:transition-transform after:duration-300 hover:text-brand-navy hover:after:scale-x-100 focus-visible:after:scale-x-100"
                 >
                   {item.label}
                 </Link>
@@ -53,7 +53,7 @@ export function SiteHeader({ settings }: { settings: StoreSettings | null }) {
           <Link
             href="/katalog"
             aria-label="Cari produk"
-            className="grid size-11 place-items-center rounded-full transition-colors hover:bg-muted hover:text-brand-plum"
+            className="grid size-11 place-items-center rounded-full transition-colors hover:bg-brand-cloud-blue/60 hover:text-brand-navy"
           >
             <Search className="size-5" />
           </Link>

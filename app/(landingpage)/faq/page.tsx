@@ -33,21 +33,21 @@ export default async function FAQPage() {
   const storeName = getStoreDisplayName(settings?.store_name);
 
   return (
-    <div className="container py-12 md:py-20">
+    <div className="container py-12 md:py-16">
       <header className="mx-auto max-w-2xl text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-sage">Bantuan</p>
-        <h1 className="mt-3 text-5xl font-semibold text-brand-navy md:text-7xl">FAQ</h1>
-        <p className="mt-5 text-brand-slate">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-slate">Bantuan</p>
+        <h1 className="mt-3 text-4xl font-semibold text-brand-navy md:text-6xl">FAQ</h1>
+        <p className="mt-4 text-brand-slate">
           Jawaban singkat seputar katalog dan informasi produk {storeName}.
         </p>
       </header>
 
-      <div className="mx-auto mt-10 max-w-3xl divide-y divide-border rounded-2xl border border-border bg-card px-6">
+      <div className="mx-auto mt-8 max-w-3xl divide-y divide-border rounded-2xl border border-border bg-card px-6">
         {questions.map(({ question, answer }) => (
           <details key={question} className="group py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-brand-navy [&::-webkit-details-marker]:hidden">
               {question}
-              <span className="text-xl text-brand-sage transition-transform group-open:rotate-45" aria-hidden="true">
+              <span className="text-xl text-brand-cornflower-blue transition-transform group-open:rotate-45" aria-hidden="true">
                 +
               </span>
             </summary>
