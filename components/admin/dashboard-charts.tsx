@@ -26,39 +26,52 @@ export function DashboardCharts({
   const maxProduct = Math.max(1, ...topProducts.map((item) => item.qty));
 
   return (
-    <div className="grid gap-5 xl:grid-cols-2">
-      <section className="rounded-xl border border-brand-soft-blue/70 bg-card p-5 shadow-sm xl:col-span-2">
+    <div className="min-w-0 grid gap-4 sm:gap-5 xl:grid-cols-2">
+      <section className="min-w-0 rounded-xl border border-brand-soft-blue/70 bg-card p-4 shadow-sm sm:p-5 xl:col-span-2">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-brand-navy">Tren inbound vs outbound</h2>
             <p className="mt-1 text-xs text-muted-foreground">Jumlah unit per hari · 30 hari terakhir</p>
           </div>
-          <div className="flex gap-4 text-xs font-medium">
+          <div className="flex flex-wrap gap-3 text-xs font-medium sm:gap-4">
             <span className="inline-flex items-center gap-2"><i className="size-2.5 rounded-sm bg-brand-mint" /> Masuk</span>
             <span className="inline-flex items-center gap-2"><i className="size-2.5 rounded-sm bg-brand-soft-plum" /> Keluar</span>
           </div>
         </div>
-        <div className="mt-5 overflow-x-auto">
-          <svg viewBox={`0 0 ${Math.max(740, trend.length * 25)} 220`} role="img" aria-label="Grafik unit inbound dan outbound per hari" className="h-56 min-w-[740px] w-full">
-            <line x1="30" y1="185" x2={Math.max(730, trend.length * 25 - 10)} y2="185" stroke="#D8E1EA" />
-            {trend.map((point, index) => {
-              const x = 38 + index * 24;
-              const barHeightIn = point.inbound / maxTrend * 150;
-              const barHeightOut = point.outbound / maxTrend * 150;
-              return (
-                <g key={point.date}>
-                  <title>{point.date}: masuk {point.inbound}, keluar {point.outbound} unit</title>
-                  <rect x={x} y={185 - barHeightIn} width="8" height={barHeightIn} rx="2" fill="#91C9C2" />
-                  <rect x={x + 9} y={185 - barHeightOut} width="8" height={barHeightOut} rx="2" fill="#D99CB8" />
-                  {index % 5 === 0 && <text x={x} y="205" fontSize="9" fill="#2F3C4E">{point.date.slice(5)}</text>}
-                </g>
-              );
-            })}
-          </svg>
+        <div className="mt-5 min-w-0">
+          <div
+            role="img"
+            aria-label="Grafik jumlah unit inbound dan outbound per hari selama 30 hari terakhir"
+            className="flex h-44 min-w-0 items-end gap-px border-b border-brand-cloud-blue px-1 pb-1"
+          >
+            {trend.map((point) => (
+              <div
+                key={point.date}
+                title={`${point.date}: masuk ${point.inbound}, keluar ${point.outbound} unit`}
+                className="flex h-full min-w-0 flex-1 items-end justify-center gap-px"
+              >
+                <span
+                  aria-hidden="true"
+                  className="block w-full max-w-2 rounded-t-sm bg-brand-mint"
+                  style={{ height: `${point.inbound / maxTrend * 100}%` }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="block w-full max-w-2 rounded-t-sm bg-brand-soft-plum"
+                  style={{ height: `${point.outbound / maxTrend * 100}%` }}
+                />
+              </div>
+            ))}
+          </div>
+          <div aria-hidden="true" className="mt-2 grid grid-cols-6 text-[10px] text-muted-foreground">
+            {trend.filter((_, index) => index % 5 === 0).map((point) => (
+              <span key={point.date}>{point.date.slice(5)}</span>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="rounded-xl border border-brand-soft-blue/70 bg-card p-5 shadow-sm">
+      <section className="min-w-0 rounded-xl border border-brand-soft-blue/70 bg-card p-4 shadow-sm sm:p-5">
         <h2 className="text-lg font-semibold text-brand-navy">Produk paling banyak diminati</h2>
         <p className="mt-1 text-xs text-muted-foreground">Berdasarkan qty outbound 30 hari terakhir</p>
         <div className="mt-5 space-y-4">
@@ -71,7 +84,7 @@ export function DashboardCharts({
         </div>
       </section>
 
-      <section className="rounded-xl border border-brand-soft-blue/70 bg-card p-5 shadow-sm">
+      <section className="min-w-0 rounded-xl border border-brand-soft-blue/70 bg-card p-4 shadow-sm sm:p-5">
         <h2 className="text-lg font-semibold text-brand-navy">Komposisi stok per kategori</h2>
         <p className="mt-1 text-xs text-muted-foreground">Sisa stok dari varian aktif</p>
         {stockByCategory.length ? (

@@ -120,27 +120,30 @@ export default async function AdminDashboard() {
   const storeName = getStoreDisplayName(settingsResult.data?.store_name);
 
   return (
-    <div className="space-y-7">
+    <div className="min-w-0 space-y-7">
       <header>
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-sage">{storeName} CMS</p>
         <h1 className="mt-1 text-4xl font-semibold text-brand-navy">Dashboard</h1>
       </header>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {counts.map(([label, value]) => (
-          <div key={label} className="rounded-xl border border-brand-soft-blue/70 bg-card p-5 shadow-sm">
-            <p className="text-sm text-brand-slate">{label}</p>
-            <p className="mt-2 text-3xl font-semibold text-brand-navy">{value}</p>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
+        {counts.map(([label, value], index) => (
+          <div
+            key={label}
+            className={`min-w-0 rounded-xl border border-brand-soft-blue/70 bg-card p-4 shadow-sm sm:p-5 ${index === counts.length - 1 ? "col-span-2 xl:col-span-1" : ""}`}
+          >
+            <p className="text-xs text-brand-slate sm:text-sm">{label}</p>
+            <p className="mt-2 break-words text-2xl font-semibold text-brand-navy sm:text-3xl">{value}</p>
           </div>
         ))}
       </div>
 
       <DashboardCharts trend={trend} topProducts={topProducts} stockByCategory={stockByCategory} />
 
-      <section className="rounded-xl border border-brand-gold/50 bg-brand-cream p-5 sm:p-6">
+      <section className="min-w-0 rounded-xl border border-brand-gold/50 bg-brand-cream p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-start gap-3">
             <AlertTriangle aria-hidden="true" className="size-5 text-brand-plum" />
-            <div>
+            <div className="min-w-0">
               <h2 className="text-lg font-semibold text-brand-navy">Peringatan stok menipis</h2>
               <p className="mt-1 text-sm text-brand-slate">Varian aktif dengan stok 1–5 pcs.</p>
             </div>
@@ -153,7 +156,7 @@ export default async function AdminDashboard() {
               const product = related(variant.product);
               return (
                 <li key={variant.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-semibold text-brand-navy">{product?.name ?? "Produk"} · {variant.color_name} · {variant.size}</p>
                     <p className="mt-1 text-sm text-brand-slate">{variant.stock} pcs tersisa</p>
                   </div>
