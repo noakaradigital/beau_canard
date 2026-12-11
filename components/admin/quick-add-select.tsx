@@ -5,6 +5,7 @@ import { SearchableSelect, type SearchableSelectOption } from "@/components/ui/s
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
+import { useAdminToast } from "@/components/admin/admin-toast-provider";
 import { createMasterDataAction, type MasterDataKind } from "@/lib/admin/master-data-actions";
 
 type QuickAddSelectProps = {
@@ -30,11 +31,19 @@ export function QuickAddSelect({
   searchPlaceholder,
   emptyLabel,
 }: QuickAddSelectProps) {
+  const showToast = useAdminToast();
   const [options, setOptions] = useState(initialOptions);
   const [value, setValue] = useState(initialValue);
   const [isOpen, setIsOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [toastAfterClose, setToastAfterClose] = useState("");
+
+  useEffect(() => {
+    if (isOpen || !toastAfterClose) return;
+    showToast("success", toastAfterClose);
+    setToastAfterClose("");
+  }, [isOpen, showToast, toastAfterClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -64,6 +73,7 @@ export function QuickAddSelect({
       }
       setOptions((current) => [...current, { value: result.data!.id, label: result.data!.name }]);
       setValue(result.data.id);
+      setToastAfterClose(`${label} berhasil ditambahkan.`);
       setIsOpen(false);
     } catch (error) {
       setError(error instanceof Error ? error.message : `Data ${label.toLocaleLowerCase()} belum berhasil disimpan.`);

@@ -28,6 +28,8 @@ export function AuthUserManager() {
   const [editingUser, setEditingUser] = useState<ManagedAuthUser | null>(null);
   const [busy, setBusy] = useState(false);
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
+  const [toastAfterClose, setToastAfterClose] = useState<string | null>(null);
+  const modalOpen = createOpen || editingUser !== null;
 
   useEffect(() => {
     let active = true;
@@ -50,6 +52,12 @@ export function AuthUserManager() {
     };
   }, [reloadToken]);
 
+  useEffect(() => {
+    if (modalOpen || !toastAfterClose) return;
+    showToast("success", toastAfterClose);
+    setToastAfterClose(null);
+  }, [modalOpen, showToast, toastAfterClose]);
+
   const visibleUsers = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return users.filter((user) => (user.email ?? "").toLocaleLowerCase().includes(query));
@@ -67,7 +75,7 @@ export function AuthUserManager() {
         showToast("error", result.error);
         return;
       }
-      showToast("success", editingUser ? "Akun berhasil diperbarui." : "Akun berhasil dibuat.");
+      setToastAfterClose(editingUser ? "Akun berhasil diperbarui." : "Akun berhasil dibuat.");
       setCreateOpen(false);
       setEditingUser(null);
       setReloadToken((token) => token + 1);
@@ -95,8 +103,6 @@ export function AuthUserManager() {
       setDeletingUserId(null);
     }
   }
-
-  const modalOpen = createOpen || editingUser !== null;
 
   return (
     <Card className="space-y-5 border-brand-soft-blue/70 p-5 shadow-sm sm:p-6">

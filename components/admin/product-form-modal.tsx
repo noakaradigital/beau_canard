@@ -11,7 +11,7 @@ import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { QuickAddSelect } from "@/components/admin/quick-add-select";
-import { useAdminToast } from "@/components/admin/admin-toast-provider";
+import { useAdminToast, useAdminToastAfterNavigation } from "@/components/admin/admin-toast-provider";
 import { createClient } from "@/lib/supabase/client";
 import {
   PRODUCT_IMAGES_BUCKET,
@@ -123,6 +123,7 @@ export function ProductFormModal({
 }: ProductFormModalProps) {
   const router = useRouter();
   const showToast = useAdminToast();
+  const showToastAfterNavigation = useAdminToastAfterNavigation();
   const formRef = useRef<HTMLFormElement>(null);
   const galleryRef = useRef<GalleryDraft[]>([]);
   const [variants, setVariants] = useState<VariantDraft[]>(() =>
@@ -445,17 +446,15 @@ export function ProductFormModal({
       }
       if (imagesResult.warnings?.length) {
         setWarningMessage(imagesResult.warnings.join(" "));
-        showToast("warning", imagesResult.warnings.join(" "));
-      } else {
-        showToast("success", initialData ? "Produk berhasil diperbarui." : "Produk berhasil ditambahkan.");
       }
       setProgress(null);
       setBusy(false);
-      if (initialData) {
-        router.refresh();
-      } else {
-        router.replace(`/admin/products?edit=${productId}`);
-      }
+      showToastAfterNavigation(
+        "/admin/products",
+        imagesResult.warnings?.length ? "warning" : "success",
+        imagesResult.warnings?.filter(Boolean).join(" ") || (initialData ? "Produk berhasil diperbarui." : "Produk berhasil ditambahkan."),
+      );
+      router.replace("/admin/products");
     } catch (error) {
       let cleanupMessage = "";
       if (uploadedPaths.length) {

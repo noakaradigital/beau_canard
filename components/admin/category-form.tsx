@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
-import { useAdminToast } from "@/components/admin/admin-toast-provider";
+import { useAdminToast, useAdminToastAfterNavigation } from "@/components/admin/admin-toast-provider";
 import type { Category } from "@/types/database";
 
 type CategoryActionResult = {
@@ -24,6 +24,7 @@ export function CategoryForm({
 }) {
   const router = useRouter();
   const showToast = useAdminToast();
+  const showToastAfterNavigation = useAdminToastAfterNavigation();
   const [busy, setBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -38,13 +39,12 @@ export function CategoryForm({
         showToast("error", result.error);
         return;
       }
-      showToast(
+      showToastAfterNavigation(
+        "/admin/categories",
         result.warning ? "warning" : "success",
-        result.warning ??
-          (initialData ? "Kategori berhasil diperbarui." : "Kategori berhasil ditambahkan."),
+        result.warning || (initialData ? "Kategori berhasil diperbarui." : "Kategori berhasil ditambahkan."),
       );
       router.replace("/admin/categories");
-      router.refresh();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Kategori belum berhasil disimpan.";
       showToast("error", message);

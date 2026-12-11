@@ -31,7 +31,7 @@ export function DeleteActionButton({
       if (result.error) {
         showToast("error", result.error);
       } else {
-        showToast(result.warning ? "warning" : "success", result.warning ?? "Berhasil dihapus.");
+        showToast(result.warning ? "warning" : "success", result.warning || "Berhasil dihapus.");
         router.refresh();
       }
     } catch (error) {

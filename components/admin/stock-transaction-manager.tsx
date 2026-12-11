@@ -113,8 +113,15 @@ export function StockTransactionManager({
   const [formOpen, setFormOpen] = useState(Boolean(initialVariantId));
   const [editingTransaction, setEditingTransaction] = useState<TransactionRow | null>(null);
   const [deletingTransactionId, setDeletingTransactionId] = useState<string | null>(null);
+  const [toastAfterClose, setToastAfterClose] = useState<string | null>(null);
   const [partyName, setPartyName] = useState("");
   const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    if (formOpen || !toastAfterClose) return;
+    showToast("success", toastAfterClose);
+    setToastAfterClose(null);
+  }, [formOpen, showToast, toastAfterClose]);
 
   useEffect(() => {
     if (!formOpen) return;
@@ -217,7 +224,7 @@ export function StockTransactionManager({
         showToast("error", result.error);
         return;
       }
-      showToast("success", editingTransaction ? "Transaksi berhasil diperbarui." : "Transaksi berhasil disimpan dan stok diperbarui.");
+      setToastAfterClose(editingTransaction ? "Transaksi berhasil diperbarui." : "Transaksi berhasil disimpan dan stok diperbarui.");
       setItems([{ variantId: "", qty: "1", unitPrice: "" }]);
       setEditingTransaction(null);
       setPartyName("");

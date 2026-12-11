@@ -4,7 +4,7 @@ import imageCompression from "browser-image-compression";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAdminToast } from "@/components/admin/admin-toast-provider";
+import { useAdminToast, useAdminToastAfterNavigation } from "@/components/admin/admin-toast-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
@@ -38,6 +38,7 @@ const socialFields = [
 export function StoreSettingsForm({ settings, saveSettings }: StoreSettingsFormProps) {
   const router = useRouter();
   const showToast = useAdminToast();
+  const showToastAfterNavigation = useAdminToastAfterNavigation();
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState(settings?.logo_url ?? null);
   const [removeLogo, setRemoveLogo] = useState(false);
@@ -106,12 +107,12 @@ export function StoreSettingsForm({ settings, saveSettings }: StoreSettingsFormP
       setLogoFile(null);
       setRemoveLogo(false);
       setLogoPreview(result.logoUrl ?? null);
-      showToast(
+      showToastAfterNavigation(
+        "/admin/settings",
         result.warning ? "warning" : "success",
-        result.warning ?? "Pengaturan toko berhasil disimpan.",
+        result.warning || "Pengaturan toko berhasil disimpan.",
       );
       router.replace("/admin/settings");
-      router.refresh();
     } catch (error) {
       const message =
         error instanceof Error
