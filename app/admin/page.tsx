@@ -2,6 +2,12 @@ import Link from "next/link";
 import { AlertTriangle, ArrowDownToLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DashboardCharts } from "@/components/admin/dashboard-charts";
+import {
+  addTransactionCalendarDays,
+  getTransactionDateKey,
+  transactionDateTimeInputToIso,
+  DEFAULT_STORE_TIME_ZONE,
+} from "@/lib/admin/transaction-date";
 import { createClient } from "@/lib/supabase/server";
 import { getStoreDisplayName } from "@/lib/site-config";
 
@@ -11,25 +17,29 @@ function related<T>(value: T | T[] | null) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function dateOnly(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
 export default async function AdminDashboard() {
   const supabase = await createClient();
-  const today = new Date();
-  const start = new Date(today);
-  start.setDate(today.getDate() - 29);
-  const startDate = dateOnly(start);
-  const [products, categories, variantsCount, inquiriesResult, inquiryCount, transactionsResult, variantsResult, settingsResult] = await Promise.all([
+  const settingsResult = await supabase
+    .from("store_settings")
+    .select("store_name,timezone")
+    .eq("id", 1)
+    .maybeSingle();
+  if (settingsResult.error) throw settingsResult.error;
+  const timeZone = settingsResult.data?.timezone ?? DEFAULT_STORE_TIME_ZONE;
+  const todayKey = getTransactionDateKey(new Date(), timeZone);
+  const startKey = addTransactionCalendarDays(todayKey, -29);
+  const endKey = addTransactionCalendarDays(todayKey, 1);
+  const startDate = transactionDateTimeInputToIso(`${startKey}T00:00`, timeZone);
+  const endDate = transactionDateTimeInputToIso(`${endKey}T00:00`, timeZone);
+  if (!startDate || !endDate) throw new Error("Rentang tanggal dashboard tidak valid.");
+  const [products, categories, variantsCount, inquiriesResult, inquiryCount, transactionsResult, variantsResult] = await Promise.all([
     supabase.from("products").select("*", { count: "exact", head: true }),
     supabase.from("categories").select("*", { count: "exact", head: true }),
     supabase.from("product_variants").select("*", { count: "exact", head: true }),
     supabase.from("inquiries").select("product_id,view_count"),
     supabase.from("inquiries").select("*", { count: "exact", head: true }),
-    supabase.from("stock_transactions").select("id,type,transaction_date").gte("transaction_date", startDate).in("type", ["inbound", "outbound"]),
+    supabase.from("stock_transactions").select("id,type,transaction_date").gte("transaction_date", startDate).lt("transaction_date", endDate).in("type", ["inbound", "outbound"]),
     supabase.from("product_variants").select("id,product_id,stock,is_active,color_name,size,product:products!inner(id,name,category_id,category:categories(name))"),
-    supabase.from("store_settings").select("store_name").eq("id", 1).maybeSingle(),
   ]);
   if (products.error) throw products.error;
   if (categories.error) throw categories.error;
@@ -38,7 +48,6 @@ export default async function AdminDashboard() {
   if (inquiryCount.error) throw inquiryCount.error;
   if (transactionsResult.error) throw transactionsResult.error;
   if (variantsResult.error) throw variantsResult.error;
-  if (settingsResult.error) throw settingsResult.error;
 
   const transactions = transactionsResult.data ?? [];
   const transactionIds = transactions.map((transaction) => transaction.id);
@@ -49,9 +58,7 @@ export default async function AdminDashboard() {
 
   const trendByDate = new Map<string, { date: string; inbound: number; outbound: number }>();
   for (let offset = 0; offset < 30; offset += 1) {
-    const date = new Date(start);
-    date.setDate(start.getDate() + offset);
-    const key = dateOnly(date);
+    const key = addTransactionCalendarDays(startKey, offset);
     trendByDate.set(key, { date: key.slice(5), inbound: 0, outbound: 0 });
   }
   const transactionById = new Map(transactions.map((transaction) => [transaction.id, transaction]));
@@ -60,7 +67,7 @@ export default async function AdminDashboard() {
   for (const item of itemRows ?? []) {
     const transaction = transactionById.get(item.transaction_id);
     if (!transaction) continue;
-    const day = trendByDate.get(transaction.transaction_date.slice(0, 10));
+    const day = trendByDate.get(getTransactionDateKey(transaction.transaction_date, timeZone));
     const flowType = transaction.type === "inbound" ? "inbound" : transaction.type === "outbound" ? "outbound" : null;
     if (day && flowType) {
       day[flowType] += item.qty;

@@ -1,4 +1,6 @@
 import { StockTransactionManager } from "@/components/admin/stock-transaction-manager";
+import { DEFAULT_STORE_TIME_ZONE } from "@/lib/admin/transaction-date";
+import { getStoreDisplayName } from "@/lib/site-config";
 import { createClient } from "@/lib/supabase/server";
 
 export async function StockTransactionsPage({
@@ -10,7 +12,7 @@ export async function StockTransactionsPage({
 }) {
   const params = await searchParams;
   const supabase = await createClient();
-  const [variantsResult, suppliersResult, customersResult, transactionsResult] = await Promise.all([
+  const [variantsResult, suppliersResult, customersResult, transactionsResult, storeSettingsResult] = await Promise.all([
     supabase
       .from("product_variants")
       .select("id,color_name,size,stock,price,product:products(name,base_price)")
@@ -20,14 +22,16 @@ export async function StockTransactionsPage({
     supabase.from("customers").select("id,name").order("name"),
     supabase
       .from("stock_transactions")
-      .select("id,reference_no,type,transaction_date,supplier_id,customer_id,party_name,notes,supplier:suppliers(name),customer:customers(name),items:stock_transaction_items(id,variant_id,qty,unit_price,variant:product_variants(color_name,size,product:products(name)))")
+      .select("id,reference_no,type,transaction_date,supplier_id,customer_id,party_name,notes,supplier:suppliers(name,phone,address),customer:customers(name,phone,address),items:stock_transaction_items(id,variant_id,qty,unit_price,variant:product_variants(color_name,size,product:products(name)))")
       .eq("type", type)
       .order("transaction_date", { ascending: false }),
+    supabase.from("store_settings").select("store_name,whatsapp_number,address,timezone").eq("id", 1).maybeSingle(),
   ]);
   if (variantsResult.error) throw variantsResult.error;
   if (suppliersResult.error) throw suppliersResult.error;
   if (customersResult.error) throw customersResult.error;
   if (transactionsResult.error) throw transactionsResult.error;
+  if (storeSettingsResult.error) throw storeSettingsResult.error;
 
   const isInbound = type === "inbound";
   return (
@@ -50,6 +54,12 @@ export async function StockTransactionsPage({
         transactions={transactionsResult.data ?? []}
         forcedType={type}
         initialVariantId={params.variant ?? ""}
+        store={{
+          name: getStoreDisplayName(storeSettingsResult.data?.store_name),
+          phone: storeSettingsResult.data?.whatsapp_number ?? null,
+          address: storeSettingsResult.data?.address ?? null,
+        }}
+        timeZone={storeSettingsResult.data?.timezone ?? DEFAULT_STORE_TIME_ZONE}
       />
     </div>
   );

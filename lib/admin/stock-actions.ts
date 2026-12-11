@@ -1,6 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import {
+  DEFAULT_STORE_TIME_ZONE,
+  transactionDateTimeInputToIso,
+} from "@/lib/admin/transaction-date";
 import { createClient } from "@/lib/supabase/server";
 
 function parseStockLines(value: FormDataEntryValue | null) {
@@ -29,15 +33,25 @@ function parseStockLines(value: FormDataEntryValue | null) {
   }
 }
 
-function isValidTransactionDate(value: string) {
-  const parsedDate = new Date(`${value}T00:00:00Z`);
-  return /^\d{4}-\d{2}-\d{2}$/.test(value)
-    && !Number.isNaN(parsedDate.getTime())
-    && parsedDate.toISOString().slice(0, 10) === value;
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+async function getStoreTimeZone(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const { data, error } = await supabase
+    .from("store_settings")
+    .select("timezone")
+    .eq("id", 1)
+    .maybeSingle();
+  if (error) {
+    return {
+      timeZone: DEFAULT_STORE_TIME_ZONE,
+      error: error.code === "42703" && error.message.includes("timezone")
+        ? "Kolom timezone belum tersedia di store_settings. Jalankan query SQL penambahan zona waktu terlebih dahulu."
+        : error.message,
+    };
+  }
+  return { timeZone: data?.timezone ?? DEFAULT_STORE_TIME_ZONE, error: null };
 }
 
 export async function createStockTransactionAction(formData: FormData) {
@@ -45,10 +59,15 @@ export async function createStockTransactionAction(formData: FormData) {
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError) return { error: userError.message };
   if (!userData.user) return { error: "Sesi admin tidak ditemukan." };
+  const storeTimeZone = await getStoreTimeZone(supabase);
+  if (storeTimeZone.error) return { error: storeTimeZone.error };
 
   const type = String(formData.get("type") ?? "");
   const referenceNo = String(formData.get("reference_no") ?? "").trim();
-  const transactionDate = String(formData.get("transaction_date") ?? "");
+  const transactionDate = transactionDateTimeInputToIso(
+    String(formData.get("transaction_date") ?? ""),
+    storeTimeZone.timeZone,
+  );
   const supplierId = String(formData.get("supplier_id") ?? "").trim() || null;
   const customerId = String(formData.get("customer_id") ?? "").trim() || null;
   const partyNameInput = String(formData.get("party_name") ?? "").trim() || null;
@@ -57,7 +76,7 @@ export async function createStockTransactionAction(formData: FormData) {
   if (type !== "inbound" && type !== "outbound") return { error: "Tipe transaksi tidak valid." };
   if (type === "outbound" && !customerId && !partyName) return { error: "Pilih customer atau isi nama pembeli." };
   if (!referenceNo || referenceNo.length > 100) return { error: "Nomor referensi wajib diisi (maksimal 100 karakter)." };
-  if (!isValidTransactionDate(transactionDate)) return { error: "Tanggal transaksi tidak valid." };
+  if (!transactionDate) return { error: "Tanggal dan jam transaksi tidak valid." };
   const parsedLines = parseStockLines(formData.get("items"));
   if (parsedLines.error || !parsedLines.items) return { error: parsedLines.error };
   const items = parsedLines.items;
@@ -142,9 +161,14 @@ export async function updateStockTransactionAction(id: string, formData: FormDat
   if (userError) return { error: userError.message };
   if (!userData.user) return { error: "Sesi admin tidak ditemukan." };
   if (!id) return { error: "Transaksi tidak ditemukan." };
+  const storeTimeZone = await getStoreTimeZone(supabase);
+  if (storeTimeZone.error) return { error: storeTimeZone.error };
 
   const type = String(formData.get("type") ?? "");
-  const transactionDate = String(formData.get("transaction_date") ?? "");
+  const transactionDate = transactionDateTimeInputToIso(
+    String(formData.get("transaction_date") ?? ""),
+    storeTimeZone.timeZone,
+  );
   const supplierId = String(formData.get("supplier_id") ?? "").trim() || null;
   const customerId = String(formData.get("customer_id") ?? "").trim() || null;
   const partyNameInput = String(formData.get("party_name") ?? "").trim() || null;
@@ -152,7 +176,7 @@ export async function updateStockTransactionAction(id: string, formData: FormDat
   const notes = String(formData.get("notes") ?? "").trim() || null;
   if (type !== "inbound" && type !== "outbound") return { error: "Tipe transaksi tidak valid." };
   if (type === "outbound" && !customerId && !partyName) return { error: "Pilih customer atau isi nama pembeli." };
-  if (!isValidTransactionDate(transactionDate)) return { error: "Tanggal transaksi tidak valid." };
+  if (!transactionDate) return { error: "Tanggal dan jam transaksi tidak valid." };
   const parsedLines = parseStockLines(formData.get("items"));
   if (parsedLines.error || !parsedLines.items) return { error: parsedLines.error };
   const items = parsedLines.items;

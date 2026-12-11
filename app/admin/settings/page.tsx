@@ -6,6 +6,7 @@ import { StoreSettingsForm } from "@/components/admin/store-settings-form";
 import { saveStoreSettingsAction } from "@/lib/admin/store-settings-actions";
 import { createClient } from "@/lib/supabase/server";
 import { getStoreDisplayName } from "@/lib/site-config";
+import { DEFAULT_STORE_TIME_ZONE } from "@/lib/admin/date-time";
 import type { StoreSettings } from "@/types/database";
 
 export const instant = false;
@@ -40,7 +41,7 @@ export default async function StoreSettingsPage({
           <Link href="/admin/settings?edit=1">Edit pengaturan</Link>
         </Button>
       </section>
-      <AuthUserManager />
+      <AuthUserManager timeZone={settings?.timezone ?? DEFAULT_STORE_TIME_ZONE} />
       {params.edit === "1" && (
         <AdminModal closeHref="/admin/settings" title="Edit pengaturan toko">
           <StoreSettingsForm settings={settings} saveSettings={saveStoreSettingsAction} />

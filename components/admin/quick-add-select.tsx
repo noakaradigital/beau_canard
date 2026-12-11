@@ -15,6 +15,7 @@ type QuickAddSelectProps = {
   label: string;
   options: SearchableSelectOption[];
   value?: string;
+  onValueChange?: (value: string) => void;
   placeholder: string;
   searchPlaceholder: string;
   emptyLabel?: string;
@@ -27,6 +28,7 @@ export function QuickAddSelect({
   label,
   options: initialOptions,
   value: initialValue = "",
+  onValueChange,
   placeholder,
   searchPlaceholder,
   emptyLabel,
@@ -73,6 +75,7 @@ export function QuickAddSelect({
       }
       setOptions((current) => [...current, { value: result.data!.id, label: result.data!.name }]);
       setValue(result.data.id);
+      onValueChange?.(result.data.id);
       setToastAfterClose(`${label} berhasil ditambahkan.`);
       setIsOpen(false);
     } catch (error) {
@@ -91,7 +94,10 @@ export function QuickAddSelect({
         placeholder={placeholder}
         searchPlaceholder={searchPlaceholder}
         value={value}
-        onValueChange={setValue}
+        onValueChange={(nextValue) => {
+          setValue(nextValue);
+          onValueChange?.(nextValue);
+        }}
         options={[
           ...(emptyLabel ? [{ value: "", label: emptyLabel }] : []),
           ...options,

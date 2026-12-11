@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { createClient } from "@/lib/supabase/client";
 import { PRODUCT_IMAGES_BUCKET } from "@/lib/supabase/storage";
+import { DEFAULT_STORE_TIME_ZONE } from "@/lib/admin/transaction-date";
 import type { StoreSettings } from "@/types/database";
 
 type StoreSettingsSaveResult = {
@@ -260,6 +261,23 @@ export function StoreSettingsForm({ settings, saveSettings }: StoreSettingsFormP
               aria-invalid={Boolean(fieldErrors.store_name)}
             />
             {fieldErrors.store_name && <FieldError message={fieldErrors.store_name} />}
+          </label>
+          <label className="grid gap-2 text-sm font-medium">
+            Zona waktu toko
+            <select
+              name="timezone"
+              defaultValue={settings?.timezone ?? DEFAULT_STORE_TIME_ZONE}
+              className="h-10 rounded-md border border-brand-slate/40 bg-card px-3 text-sm text-brand-navy outline-none focus-visible:ring-2 focus-visible:ring-brand-navy/40"
+              aria-invalid={Boolean(fieldErrors.timezone)}
+            >
+              <option value="Asia/Jakarta">WIB — Waktu Indonesia Barat (UTC+7)</option>
+              <option value="Asia/Makassar">WITA — Waktu Indonesia Tengah (UTC+8)</option>
+              <option value="Asia/Jayapura">WIT — Waktu Indonesia Timur (UTC+9)</option>
+            </select>
+            {fieldErrors.timezone && <FieldError message={fieldErrors.timezone} />}
+            <span className="text-xs font-normal text-muted-foreground">
+              Dipakai untuk input, laporan, dan tampilan tanggal transaksi.
+            </span>
           </label>
         </section>
 

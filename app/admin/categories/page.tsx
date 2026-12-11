@@ -9,11 +9,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  formatAdminDate,
   ADMIN_PAGE_SIZE,
   getPageRange,
   parsePage,
   sanitizeSearch,
 } from "@/lib/admin/table";
+import { DEFAULT_STORE_TIME_ZONE } from "@/lib/admin/date-time";
 import { createClient } from "@/lib/supabase/server";
 import {
   deleteCategoryAction,
@@ -33,7 +35,7 @@ type CategoriesPageProps = {
   }>;
 };
 
-const categorySorts = ["name", "slug", "created_at"] as const;
+const categorySorts = ["name", "slug", "description", "created_at"] as const;
 
 export default async function CategoriesPage({ searchParams }: CategoriesPageProps) {
   const params = await searchParams;
@@ -41,8 +43,8 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
   const page = parsePage(params.page);
   const sort = categorySorts.includes(params.sort as (typeof categorySorts)[number])
     ? params.sort!
-    : "name";
-  const direction = params.direction === "desc" ? "desc" : "asc";
+    : "created_at";
+  const direction = params.direction === "asc" ? "asc" : "desc";
   const { from, to } = getPageRange(page);
   const supabase = await createClient();
   let categoriesQuery = supabase
@@ -58,12 +60,16 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
   const editingCategoryPromise = params.edit
     ? supabase.from("categories").select("*").eq("id", params.edit).maybeSingle()
     : Promise.resolve({ data: null, error: null });
+  const settingsPromise = supabase.from("store_settings").select("timezone").eq("id", 1).maybeSingle();
   const [
     { data: categories, count, error: categoriesError },
     { data: editingCategory, error: editingError },
-  ] = await Promise.all([categoriesQuery, editingCategoryPromise]);
+    { data: settings, error: settingsError },
+  ] = await Promise.all([categoriesQuery, editingCategoryPromise, settingsPromise]);
   if (categoriesError) throw categoriesError;
   if (editingError) throw editingError;
+  if (settingsError) throw settingsError;
+  const timeZone = settings?.timezone ?? DEFAULT_STORE_TIME_ZONE;
 
   const rows = (categories ?? []).map((category) => (
     <TableRow key={category.id}>
@@ -72,6 +78,7 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
       <TableCell className="max-w-xs truncate text-muted-foreground">
         {category.description || "—"}
       </TableCell>
+      <TableCell className="whitespace-nowrap">{formatAdminDate(category.created_at, timeZone)}</TableCell>
       <TableCell className="whitespace-nowrap text-right">
         <div className="flex justify-end gap-2">
           <Button asChild size="sm" variant="outline">
@@ -121,7 +128,8 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
         columns={[
           { label: "Nama", sortKey: "name" },
           { label: "Slug", sortKey: "slug" },
-          { label: "Deskripsi" },
+          { label: "Deskripsi", sortKey: "description" },
+          { label: "Ditambahkan", sortKey: "created_at" },
           { label: "Aksi" },
         ]}
         direction={direction}

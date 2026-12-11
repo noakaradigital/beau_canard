@@ -1,6 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import {
+  DEFAULT_STORE_TIME_ZONE,
+  getTransactionDateKey,
+} from "@/lib/admin/transaction-date";
 import { createClient } from "@/lib/supabase/server";
 import {
   PRODUCT_IMAGES_BUCKET,
@@ -286,14 +290,22 @@ export async function saveProductAction(formData: FormData) {
         ? variants.filter((variant) => variant.initialStock > 0)
         : [];
       if (initialStockItems.length) {
-        const referenceDate = new Date().toISOString().slice(0, 10);
+        const { data: storeSettings, error: settingsError } = await client
+          .from("store_settings")
+          .select("timezone")
+          .eq("id", 1)
+          .maybeSingle();
+        if (settingsError) throw settingsError;
+        const timeZone = storeSettings?.timezone ?? DEFAULT_STORE_TIME_ZONE;
+        const transactionDate = new Date().toISOString();
+        const referenceDate = getTransactionDateKey(transactionDate, timeZone);
         const referenceNo = `IN-${referenceDate.replaceAll("-", "")}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
         const { data: transaction, error: transactionError } = await client
           .from("stock_transactions")
           .insert({
             reference_no: referenceNo,
             type: "inbound",
-            transaction_date: referenceDate,
+            transaction_date: transactionDate,
             supplier_id: supplierId,
             notes: "Stok awal otomatis saat pembuatan produk.",
           })

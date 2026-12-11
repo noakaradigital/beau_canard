@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,9 +14,13 @@ import {
   listAuthUsersAction,
   updateAuthUserAction,
 } from "@/lib/admin/auth-user-actions";
+import { compareAdminSortValues, type AdminSortDirection } from "@/lib/admin/table";
+import { formatDateTime } from "@/lib/admin/date-time";
 import type { AuthUserManagementData, ManagedAuthUser } from "@/lib/admin/auth-user-types";
 
-export function AuthUserManager() {
+type UserSortKey = "email" | "created_at" | "last_sign_in_at";
+
+export function AuthUserManager({ timeZone }: { timeZone: string }) {
   const showToast = useAdminToast();
   const [userData, setUserData] = useState<AuthUserManagementData | null>(null);
   const [users, setUsers] = useState<ManagedAuthUser[]>([]);
@@ -24,6 +28,10 @@ export function AuthUserManager() {
   const [loadError, setLoadError] = useState("");
   const [reloadToken, setReloadToken] = useState(0);
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<{ key: UserSortKey; direction: AdminSortDirection }>({
+    key: "created_at",
+    direction: "desc",
+  });
   const [createOpen, setCreateOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<ManagedAuthUser | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,8 +68,39 @@ export function AuthUserManager() {
 
   const visibleUsers = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    return users.filter((user) => (user.email ?? "").toLocaleLowerCase().includes(query));
-  }, [search, users]);
+    return users
+      .filter((user) => (user.email ?? "").toLocaleLowerCase().includes(query))
+      .sort((first, second) => compareAdminSortValues(
+        first[sort.key],
+        second[sort.key],
+        sort.direction,
+      ));
+  }, [search, sort, users]);
+
+  function sortHeader(label: string, key: UserSortKey) {
+    const active = sort.key === key;
+    return (
+      <TableHead
+        key={key}
+        aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
+      >
+        <button
+          type="button"
+          onClick={() => setSort((current) => current.key === key
+            ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
+            : { key, direction: key === "created_at" ? "desc" : "asc" })}
+          className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-brand-navy hover:text-brand-plum"
+        >
+          {label}
+          {!active
+            ? <ArrowUpDown aria-hidden="true" className="size-3.5 opacity-50" />
+            : sort.direction === "asc"
+              ? <ArrowUp aria-hidden="true" className="size-3.5" />
+              : <ArrowDown aria-hidden="true" className="size-3.5" />}
+        </button>
+      </TableHead>
+    );
+  }
 
   async function saveUser(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -152,9 +191,9 @@ export function AuthUserManager() {
             <Table className="min-w-[700px]">
               <TableHeader>
                 <TableRow className="bg-brand-cream/70 hover:bg-brand-cream/70">
-                  <TableHead>Email</TableHead>
-                  <TableHead>Dibuat</TableHead>
-                  <TableHead>Login terakhir</TableHead>
+                  {sortHeader("Email", "email")}
+                  {sortHeader("Dibuat", "created_at")}
+                  {sortHeader("Login terakhir", "last_sign_in_at")}
                   <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
@@ -167,8 +206,8 @@ export function AuthUserManager() {
                         {user.email ?? "—"}
                         {isCurrentUser && <span className="ml-2 text-xs font-normal text-brand-slate">(akun Anda)</span>}
                       </TableCell>
-                      <TableCell>{user.created_at.slice(0, 10)}</TableCell>
-                      <TableCell>{user.last_sign_in_at?.slice(0, 10) ?? "Belum pernah"}</TableCell>
+                      <TableCell className="whitespace-nowrap">{formatDateTime(user.created_at, timeZone)}</TableCell>
+                      <TableCell className="whitespace-nowrap">{user.last_sign_in_at ? formatDateTime(user.last_sign_in_at, timeZone) : "Belum pernah"}</TableCell>
                       <TableCell>
                         <div className="flex gap-2">
                           <Button

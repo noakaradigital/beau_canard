@@ -14,6 +14,8 @@ export type StoreSettings = {
   shopee_url: string | null;
   tiktok_url: string | null;
   address: string | null;
+  timezone?: string | null;
+  created_at?: string;
   updated_at?: string;
   updated_by?: string | null;
 };

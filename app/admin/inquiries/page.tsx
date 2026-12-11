@@ -1,6 +1,7 @@
 import { AdminDataTable } from "@/components/admin/data-table";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { ADMIN_PAGE_SIZE, parsePage, sanitizeSearch } from "@/lib/admin/table";
+import { ADMIN_PAGE_SIZE, formatAdminDate, parsePage, sanitizeSearch } from "@/lib/admin/table";
+import { DEFAULT_STORE_TIME_ZONE } from "@/lib/admin/date-time";
 import { createClient } from "@/lib/supabase/server";
 import { firstRelation } from "@/lib/utils";
 
@@ -16,22 +17,30 @@ type InquiriesPageProps = {
 };
 
 const inquiryBatchSize = 500;
+const inquirySorts = ["name", "variant_views", "view_count", "created_at"] as const;
 
 export default async function InquiriesPage({ searchParams }: InquiriesPageProps) {
   const params = await searchParams;
   const query = sanitizeSearch(params.q);
   const page = parsePage(params.page);
-  const sort = params.sort === "name" ? "name" : "view_count";
+  const sort = inquirySorts.includes(params.sort as (typeof inquirySorts)[number])
+    ? params.sort!
+    : "created_at";
   const direction = params.direction === "asc" ? "asc" : "desc";
   const supabase = await createClient();
   const inquirySelection =
-    "product_id,variant_id,view_count,product:products!inner(name,slug),variant:product_variants(color_name,size)";
-  const firstBatchResult = await supabase
-    .from("inquiries")
-    .select(inquirySelection)
-    .order("id", { ascending: true })
-    .range(0, inquiryBatchSize - 1);
+    "product_id,variant_id,view_count,created_at,product:products!inner(name,slug),variant:product_variants(color_name,size)";
+  const [firstBatchResult, settingsResult] = await Promise.all([
+    supabase
+      .from("inquiries")
+      .select(inquirySelection)
+      .order("id", { ascending: true })
+      .range(0, inquiryBatchSize - 1),
+    supabase.from("store_settings").select("timezone").eq("id", 1).maybeSingle(),
+  ]);
   if (firstBatchResult.error) throw firstBatchResult.error;
+  if (settingsResult.error) throw settingsResult.error;
+  const timeZone = settingsResult.data?.timezone ?? DEFAULT_STORE_TIME_ZONE;
 
   const inquiryRecords = [...(firstBatchResult.data ?? [])];
   let offset = inquiryBatchSize;
@@ -55,6 +64,8 @@ export default async function InquiriesPage({ searchParams }: InquiriesPageProps
       name: string;
       slug: string;
       totalViews: number;
+      highestVariantViews: number;
+      latestInquiryAt: string;
       variants: Map<string, { label: string; viewCount: number; isProductPage: boolean }>;
     }
   >();
@@ -67,6 +78,8 @@ export default async function InquiriesPage({ searchParams }: InquiriesPageProps
       name: product.name,
       slug: product.slug,
       totalViews: 0,
+      highestVariantViews: 0,
+      latestInquiryAt: inquiry.created_at ?? "",
       variants: new Map<
         string,
         { label: string; viewCount: number; isProductPage: boolean }
@@ -85,6 +98,15 @@ export default async function InquiriesPage({ searchParams }: InquiriesPageProps
 
     variantAggregate.viewCount += inquiry.view_count;
     productAggregate.totalViews += inquiry.view_count;
+    if (!variantAggregate.isProductPage) {
+      productAggregate.highestVariantViews = Math.max(
+        productAggregate.highestVariantViews,
+        variantAggregate.viewCount,
+      );
+    }
+    if ((inquiry.created_at ?? "") > productAggregate.latestInquiryAt) {
+      productAggregate.latestInquiryAt = inquiry.created_at ?? "";
+    }
     productAggregate.variants.set(variantKey, variantAggregate);
     products.set(inquiry.product_id, productAggregate);
   }
@@ -103,10 +125,13 @@ export default async function InquiriesPage({ searchParams }: InquiriesPageProps
       );
     })
     .sort((first, second) => {
-      const comparison =
-        sort === "name"
-          ? first.name.localeCompare(second.name, "id")
-          : first.totalViews - second.totalViews;
+      const comparison = sort === "name"
+        ? first.name.localeCompare(second.name, "id", { sensitivity: "base" })
+        : sort === "variant_views"
+          ? first.highestVariantViews - second.highestVariantViews
+          : sort === "view_count"
+            ? first.totalViews - second.totalViews
+            : first.latestInquiryAt.localeCompare(second.latestInquiryAt);
       return direction === "asc" ? comparison : -comparison;
     });
 
@@ -120,7 +145,8 @@ export default async function InquiriesPage({ searchParams }: InquiriesPageProps
     const variantRows = [...product.variants.entries()].sort((first, second) => {
       if (first[1].isProductPage) return -1;
       if (second[1].isProductPage) return 1;
-      return first[1].label.localeCompare(second[1].label, "id");
+      return second[1].viewCount - first[1].viewCount
+        || first[1].label.localeCompare(second[1].label, "id");
     });
 
     return (
@@ -147,6 +173,7 @@ export default async function InquiriesPage({ searchParams }: InquiriesPageProps
         <TableCell className="whitespace-nowrap font-semibold text-brand-navy">
           {product.totalViews.toLocaleString("id-ID")}
         </TableCell>
+        <TableCell className="whitespace-nowrap">{formatAdminDate(product.latestInquiryAt, timeZone)}</TableCell>
       </TableRow>
     );
   });
@@ -164,8 +191,9 @@ export default async function InquiriesPage({ searchParams }: InquiriesPageProps
         basePath="/admin/inquiries"
         columns={[
           { label: "Produk", sortKey: "name" },
-          { label: "View per varian" },
+          { label: "View per varian", sortKey: "variant_views" },
           { label: "Total view", sortKey: "view_count" },
+          { label: "Minat terakhir", sortKey: "created_at" },
         ]}
         direction={direction}
         page={currentPage}

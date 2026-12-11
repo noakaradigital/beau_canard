@@ -10,11 +10,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  formatAdminDate,
   ADMIN_PAGE_SIZE,
   getPageRange,
   parsePage,
   sanitizeSearch,
 } from "@/lib/admin/table";
+import { DEFAULT_STORE_TIME_ZONE } from "@/lib/admin/date-time";
 import { formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { ProductImage, ProductVariant } from "@/types/database";
@@ -38,7 +40,7 @@ type ProductsPageProps = {
   }>;
 };
 
-const productSorts = ["name", "slug", "base_price", "created_at"] as const;
+const productSorts = ["name", "slug", "base_price", "is_active", "created_at"] as const;
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
@@ -65,14 +67,17 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           .order("size"),
       ])
     : Promise.resolve(null);
-  const [categoriesResult, suppliersResult, editData] = await Promise.all([
+  const [categoriesResult, suppliersResult, editData, settingsResult] = await Promise.all([
     supabase.from("categories").select("id,name,slug").order("name"),
     supabase.from("suppliers").select("id,name").order("name"),
     editDataPromise,
+    supabase.from("store_settings").select("timezone").eq("id", 1).maybeSingle(),
   ]);
   if (categoriesResult.error) throw categoriesResult.error;
   const categories = categoriesResult.data ?? [];
   if (suppliersResult.error) throw suppliersResult.error;
+  if (settingsResult.error) throw settingsResult.error;
+  const timeZone = settingsResult.data?.timezone ?? DEFAULT_STORE_TIME_ZONE;
   let editingProduct = null;
   let productImages: ProductImage[] = [];
   let productVariants: ProductVariant[] = [];
@@ -146,6 +151,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         </TableCell>
         <TableCell className="font-mono text-xs">{product.slug}</TableCell>
         <TableCell className="whitespace-nowrap">{formatPrice(product.base_price)}</TableCell>
+        <TableCell className="whitespace-nowrap">{formatAdminDate(product.created_at, timeZone)}</TableCell>
         <TableCell>
           <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${product.is_active ? "bg-brand-sage/20 text-brand-navy" : "bg-brand-soft-plum/50 text-brand-plum"}`}>
             {product.is_active ? "Aktif" : "Nonaktif"}
@@ -207,7 +213,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           { label: "Produk", sortKey: "name" },
           { label: "Slug", sortKey: "slug" },
           { label: "Harga", sortKey: "base_price" },
-          { label: "Status" },
+          { label: "Ditambahkan", sortKey: "created_at" },
+          { label: "Status", sortKey: "is_active" },
           { label: "Aksi" },
         ]}
         filterFields={[

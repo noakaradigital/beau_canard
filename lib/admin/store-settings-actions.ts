@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isValidStoreTimeZone } from "@/lib/admin/transaction-date";
 import { createClient } from "@/lib/supabase/server";
 import { PRODUCT_IMAGES_BUCKET, productImageStoragePath } from "@/lib/supabase/storage";
 
@@ -60,6 +61,7 @@ export async function saveStoreSettingsAction(
   let whatsappNumber = "";
   let wholesaleText = "";
   let address = "";
+  let timeZone = "";
 
   try {
     const { data: userData, error: userError } = await client.auth.getUser();
@@ -73,6 +75,7 @@ export async function saveStoreSettingsAction(
     whatsappNumber = fieldValue(formData, "whatsapp_number");
     wholesaleText = fieldValue(formData, "whatsapp_wholesale_text");
     address = fieldValue(formData, "address");
+    timeZone = fieldValue(formData, "timezone");
 
     if (!storeName || storeName.length > 150) {
       throw new Error("Nama toko wajib diisi dan maksimal 150 karakter.");
@@ -83,6 +86,9 @@ export async function saveStoreSettingsAction(
     }
     if (tagline.length > 255 || heroTitle.length > 200) {
       throw new Error("Tagline maksimal 255 karakter dan judul utama maksimal 200 karakter.");
+    }
+    if (!isValidStoreTimeZone(timeZone)) {
+      throw new Error("Zona waktu toko tidak valid. Pilih salah satu zona waktu yang tersedia.");
     }
 
     const heroImageUrl = optionalUrl(fieldValue(formData, "hero_image_url"), "gambar beranda");
@@ -116,6 +122,7 @@ export async function saveStoreSettingsAction(
       shopee_url: shopeeUrl,
       tiktok_url: tiktokUrl,
       address: address || null,
+      timezone: timeZone,
       logo_url: uploadedLogoUrl ?? (removeLogo ? null : currentSettings.logo_url),
       updated_at: new Date().toISOString(),
       updated_by: userData.user.id,
@@ -142,6 +149,11 @@ export async function saveStoreSettingsAction(
         .select("id")
         .maybeSingle();
     }
+    if (updateResult.error?.code === "42703" && updateResult.error.message.includes("timezone")) {
+      throw new Error(
+        "Kolom timezone belum tersedia di store_settings. Jalankan query ALTER TABLE yang diberikan untuk menambahkan pengaturan zona waktu.",
+      );
+    }
     if (updateResult.error) throw updateResult.error;
     if (!updateResult.data) {
       throw new Error(
@@ -165,6 +177,7 @@ export async function saveStoreSettingsAction(
 
     try {
       revalidatePath("/admin/settings");
+      revalidatePath("/admin", "layout");
       revalidatePath("/", "layout");
     } catch (error) {
       const detail = readableError(error);
@@ -190,6 +203,7 @@ export async function saveStoreSettingsAction(
 
     const fieldErrors: Record<string, string> = {};
     if (message.includes("Nama toko")) fieldErrors.store_name = message;
+    else if (message.includes("Zona waktu")) fieldErrors.timezone = message;
     else if (message.includes("Nomor WhatsApp")) fieldErrors.whatsapp_number = message;
     else if (message.includes("Instagram")) fieldErrors.instagram_url = message;
     else if (message.includes("Shopee")) fieldErrors.shopee_url = message;
@@ -214,6 +228,7 @@ export async function saveStoreSettingsAction(
         "shopee_url",
         "tiktok_url",
         "address",
+        "timezone",
         "logo_url",
       ].find((field) => message.includes(field));
       if (databaseField) fieldErrors[databaseField] = message;

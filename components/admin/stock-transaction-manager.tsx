@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
@@ -11,12 +11,20 @@ import { CurrencyInput } from "@/components/ui/currency-input";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { QuickAddSelect } from "@/components/admin/quick-add-select";
+import { StockTransactionDetails, type StockTransactionDetailTransaction } from "@/components/admin/stock-transaction-details";
 import { useAdminToast } from "@/components/admin/admin-toast-provider";
 import {
   createStockTransactionAction,
   deleteStockTransactionAction,
   updateStockTransactionAction,
 } from "@/lib/admin/stock-actions";
+import { compareAdminSortValues, type AdminSortDirection } from "@/lib/admin/table";
+import {
+  formatTransactionDateTime,
+  getCurrentTransactionDateTimeInput,
+  getStoreTimeZoneLabel,
+  toTransactionDateTimeInput,
+} from "@/lib/admin/transaction-date";
 
 type SelectOption = { id: string; name: string };
 type VariantOption = {
@@ -27,34 +35,12 @@ type VariantOption = {
   price: number | null;
   product: { name: string; base_price: number | null } | { name: string; base_price: number | null }[] | null;
 };
-type TransactionRow = {
-  id: string;
-  reference_no: string;
-  type: "inbound" | "outbound" | "adjustment";
-  transaction_date: string;
+type TransactionRow = StockTransactionDetailTransaction & {
   supplier_id: string | null;
   customer_id: string | null;
-  party_name: string | null;
-  notes: string | null;
-  supplier: { name: string } | { name: string }[] | null;
-  customer: { name: string } | { name: string }[] | null;
-  items: {
-    id: string;
-    variant_id: string;
-    qty: number;
-    unit_price: number | null;
-    variant: {
-      color_name: string;
-      size: string;
-      product: { name: string } | { name: string }[] | null;
-    } | {
-      color_name: string;
-      size: string;
-      product: { name: string } | { name: string }[] | null;
-    }[] | null;
-  }[];
 };
 type DraftItem = { variantId: string; qty: string; unitPrice: string };
+type TransactionSortKey = "date" | "reference" | "type" | "party" | "items" | "qty";
 
 function relatedName(value: { name: string } | { name: string }[] | null) {
   return Array.isArray(value) ? value[0]?.name : value?.name;
@@ -65,14 +51,9 @@ function itemLabel(variant: VariantOption) {
   return `${product} - ${variant.color_name} - ${variant.size} (Stok saat ini: ${variant.stock})`;
 }
 
-function todayString() {
-  const today = new Date();
-  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-}
-
 function referenceFor(type: "inbound" | "outbound", date: string) {
   const prefix = type === "inbound" ? "IN" : "OUT";
-  const compactDate = date.replaceAll("-", "");
+  const compactDate = date.slice(0, 10).replaceAll("-", "");
   const suffix = crypto.randomUUID().slice(0, 6).toUpperCase();
   return `${prefix}-${compactDate}-${suffix}`;
 }
@@ -84,6 +65,8 @@ export function StockTransactionManager({
   transactions,
   forcedType,
   initialVariantId = "",
+  store,
+  timeZone,
 }: {
   variants: VariantOption[];
   suppliers: SelectOption[];
@@ -91,6 +74,8 @@ export function StockTransactionManager({
   transactions: TransactionRow[];
   forcedType: "inbound" | "outbound";
   initialVariantId?: string;
+  store: { name: string; phone: string | null; address: string | null };
+  timeZone: string;
 }) {
   const router = useRouter();
   const showToast = useAdminToast();
@@ -101,21 +86,33 @@ export function StockTransactionManager({
     const price = variant?.price ?? (Array.isArray(variant?.product) ? variant.product[0]?.base_price : variant?.product?.base_price);
     return price === null || price === undefined ? "" : String(price);
   }
-  const [date, setDate] = useState(todayString);
-  const [referenceNo, setReferenceNo] = useState(() => referenceFor(forcedType, todayString()));
+  const [date, setDate] = useState("");
+  const [referenceNo, setReferenceNo] = useState("");
   const [items, setItems] = useState<DraftItem[]>(() => [{
     variantId: initialVariantId,
     qty: "1",
     unitPrice: defaultUnitPrice(initialVariantId),
   }]);
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<{ key: TransactionSortKey; direction: AdminSortDirection }>({
+    key: "date",
+    direction: "desc",
+  });
   const [busy, setBusy] = useState(false);
   const [formOpen, setFormOpen] = useState(Boolean(initialVariantId));
   const [editingTransaction, setEditingTransaction] = useState<TransactionRow | null>(null);
   const [deletingTransactionId, setDeletingTransactionId] = useState<string | null>(null);
   const [toastAfterClose, setToastAfterClose] = useState<string | null>(null);
   const [partyName, setPartyName] = useState("");
+  const [customerId, setCustomerId] = useState("");
   const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    if (date) return;
+    const now = getCurrentTransactionDateTimeInput(timeZone);
+    setDate(now);
+    setReferenceNo(referenceFor(forcedType, now));
+  }, [date, forcedType, timeZone]);
 
   useEffect(() => {
     if (formOpen || !toastAfterClose) return;
@@ -136,11 +133,28 @@ export function StockTransactionManager({
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [formOpen]);
 
-  const visibleTransactions = useMemo(() => transactions.filter((transaction) => {
-    const party = relatedName(transaction.supplier) ?? relatedName(transaction.customer) ?? transaction.party_name ?? "";
-    const matchesText = `${transaction.reference_no} ${party}`.toLocaleLowerCase().includes(search.toLocaleLowerCase());
-    return matchesText && transaction.type === forcedType;
-  }), [forcedType, search, transactions]);
+  const visibleTransactions = useMemo(() => {
+    const filtered = transactions.filter((transaction) => {
+      const party = relatedName(transaction.supplier) ?? relatedName(transaction.customer) ?? transaction.party_name ?? "";
+      const matchesText = `${transaction.reference_no} ${party}`.toLocaleLowerCase().includes(search.toLocaleLowerCase());
+      return matchesText && transaction.type === forcedType;
+    });
+    const valueFor = (transaction: TransactionRow) => {
+      switch (sort.key) {
+        case "date": return transaction.transaction_date;
+        case "reference": return transaction.reference_no;
+        case "type": return transaction.type;
+        case "party": return relatedName(transaction.supplier) ?? relatedName(transaction.customer) ?? transaction.party_name;
+        case "items": return transaction.items.length;
+        case "qty": return transaction.items.reduce((total, item) => total + item.qty, 0);
+      }
+    };
+    return filtered.sort((first, second) => {
+      const comparison = compareAdminSortValues(valueFor(first), valueFor(second), sort.direction);
+      if (comparison || sort.key === "date") return comparison;
+      return compareAdminSortValues(first.transaction_date, second.transaction_date, "desc");
+    });
+  }, [forcedType, search, sort, transactions]);
 
   function changeDate(nextDate: string) {
     setDate(nextDate);
@@ -148,19 +162,20 @@ export function StockTransactionManager({
   }
 
   function openNewTransaction() {
-    const today = todayString();
+    const now = getCurrentTransactionDateTimeInput(timeZone);
     setEditingTransaction(null);
-    setDate(today);
-    setReferenceNo(referenceFor(forcedType, today));
+    setDate(now);
+    setReferenceNo(referenceFor(forcedType, now));
     setItems([{ variantId: initialVariantId, qty: "1", unitPrice: defaultUnitPrice(initialVariantId) }]);
     setPartyName("");
+    setCustomerId("");
     setNotes("");
     setFormOpen(true);
   }
 
   function openEditTransaction(transaction: TransactionRow) {
     setEditingTransaction(transaction);
-    setDate(transaction.transaction_date.slice(0, 10));
+    setDate(toTransactionDateTimeInput(transaction.transaction_date, timeZone));
     setReferenceNo(transaction.reference_no);
     setItems(transaction.items.map((item) => ({
       variantId: item.variant_id,
@@ -168,6 +183,7 @@ export function StockTransactionManager({
       unitPrice: item.unit_price === null ? "" : String(item.unit_price),
     })));
     setPartyName(transaction.party_name ?? "");
+    setCustomerId(transaction.customer_id ?? "");
     setNotes(transaction.notes ?? "");
     setFormOpen(true);
   }
@@ -228,6 +244,7 @@ export function StockTransactionManager({
       setItems([{ variantId: "", qty: "1", unitPrice: "" }]);
       setEditingTransaction(null);
       setPartyName("");
+      setCustomerId("");
       setNotes("");
       setFormOpen(false);
       router.refresh();
@@ -254,6 +271,31 @@ export function StockTransactionManager({
     } finally {
       setDeletingTransactionId(null);
     }
+  }
+
+  function sortHeader(label: string, key: TransactionSortKey) {
+    const active = sort.key === key;
+    return (
+      <TableHead
+        key={key}
+        aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
+      >
+        <button
+          type="button"
+          onClick={() => setSort((current) => current.key === key
+            ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
+            : { key, direction: key === "date" ? "desc" : "asc" })}
+          className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-brand-navy hover:text-brand-plum"
+        >
+          {label}
+          {!active
+            ? <ArrowUpDown aria-hidden="true" className="size-3.5 opacity-50" />
+            : sort.direction === "asc"
+              ? <ArrowUp aria-hidden="true" className="size-3.5" />
+              : <ArrowDown aria-hidden="true" className="size-3.5" />}
+        </button>
+      </TableHead>
+    );
   }
 
   return (
@@ -297,8 +339,8 @@ export function StockTransactionManager({
         <form className="mt-5 space-y-5" onSubmit={submit}>
           <div className="grid gap-4 md:grid-cols-2">
             <label className="grid gap-2 text-sm font-medium">
-              Tanggal transaksi
-              <Input type="date" value={date} onChange={(event) => changeDate(event.target.value)} required />
+              Tanggal & jam transaksi ({getStoreTimeZoneLabel(timeZone)})
+              <Input type="datetime-local" step={60} value={date} onChange={(event) => changeDate(event.target.value)} required />
             </label>
             <label className="grid gap-2 text-sm font-medium md:col-span-2">
               Nomor referensi
@@ -332,14 +374,17 @@ export function StockTransactionManager({
                     placeholder="Pilih customer"
                     searchPlaceholder="Cari customer..."
                     emptyLabel="Tanpa customer"
-                    value={editingTransaction?.customer_id ?? ""}
+                    value={customerId}
+                    onValueChange={setCustomerId}
                     options={customers.map((customer) => ({ value: customer.id, label: customer.name }))}
                   />
                 </div>
-                <label className="grid gap-2 text-sm font-medium">
-                  Nama pembeli jika tidak memilih customer
-                  <Input name="party_name" maxLength={200} value={partyName} onChange={(event) => setPartyName(event.target.value)} placeholder="Nama pembeli (opsional)" />
-                </label>
+                {!customerId && (
+                  <label className="grid gap-2 text-sm font-medium">
+                    Nama customer (opsional)
+                    <Input name="party_name" maxLength={200} value={partyName} onChange={(event) => setPartyName(event.target.value)} placeholder="Masukkan nama customer" />
+                  </label>
+                )}
               </>
             )}
             <label className="grid gap-2 text-sm font-medium md:col-span-2">
@@ -407,10 +452,16 @@ export function StockTransactionManager({
           </p>
         </div>
         <Card className="overflow-hidden border-brand-soft-blue/70 shadow-sm">
-          <Table className="min-w-[850px]">
+          <Table className="min-w-[1120px]">
             <TableHeader>
               <TableRow className="bg-brand-cream/70 hover:bg-brand-cream/70">
-                <TableHead>Tanggal / Referensi</TableHead><TableHead>Tipe</TableHead><TableHead>Pihak terkait</TableHead><TableHead>Item</TableHead><TableHead>Total qty</TableHead><TableHead>Aksi</TableHead>
+                {sortHeader(`Tanggal & jam (${getStoreTimeZoneLabel(timeZone)})`, "date")}
+                {sortHeader("No. referensi", "reference")}
+                {sortHeader("Tipe", "type")}
+                {sortHeader("Pihak terkait", "party")}
+                {sortHeader("Item", "items")}
+                {sortHeader("Total qty", "qty")}
+                <TableHead>Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -419,13 +470,15 @@ export function StockTransactionManager({
                 const party = relatedName(transaction.supplier) ?? relatedName(transaction.customer) ?? transaction.party_name ?? "—";
                 return (
                   <TableRow key={transaction.id}>
-                    <TableCell><p>{transaction.transaction_date}</p><p className="mt-1 font-mono text-xs">{transaction.reference_no}</p></TableCell>
+                    <TableCell className="whitespace-nowrap">{formatTransactionDateTime(transaction.transaction_date, timeZone)}</TableCell>
+                    <TableCell className="font-mono text-xs">{transaction.reference_no}</TableCell>
                     <TableCell><span className="rounded-full bg-brand-sage/20 px-2.5 py-1 text-xs font-semibold text-brand-navy">{transaction.type === "inbound" ? "Masuk" : "Keluar"}</span></TableCell>
                     <TableCell>{party}</TableCell>
                     <TableCell>{transaction.items.length}</TableCell>
                     <TableCell>{totalQty} pcs</TableCell>
                     <TableCell>
                       <div className="flex gap-2">
+                        <StockTransactionDetails transaction={transaction} store={store} timeZone={timeZone} />
                         <Button type="button" size="sm" variant="outline" disabled={deletingTransactionId !== null} onClick={() => openEditTransaction(transaction)}><Pencil aria-hidden="true" /> Edit</Button>
                         <Button type="button" size="sm" variant="destructive" disabled={deletingTransactionId !== null} onClick={() => void cancelTransaction(transaction)}>
                           {deletingTransactionId === transaction.id ? <LoadingIndicator label="Menghapus..." /> : "Hapus"}
@@ -435,7 +488,7 @@ export function StockTransactionManager({
                   </TableRow>
                 );
               })}
-              {!visibleTransactions.length && <TableRow><TableCell className="py-12 text-center text-muted-foreground" colSpan={6}>Belum ada transaksi yang cocok.</TableCell></TableRow>}
+              {!visibleTransactions.length && <TableRow><TableCell className="py-12 text-center text-muted-foreground" colSpan={7}>Belum ada transaksi yang cocok.</TableCell></TableRow>}
             </TableBody>
           </Table>
         </Card>
