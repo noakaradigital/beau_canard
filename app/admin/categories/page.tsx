@@ -55,16 +55,14 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
       `name.ilike.%${query}%,slug.ilike.%${query}%`,
     );
   }
-  const { data: categories, count, error: categoriesError } = await categoriesQuery;
+  const editingCategoryPromise = params.edit
+    ? supabase.from("categories").select("*").eq("id", params.edit).maybeSingle()
+    : Promise.resolve({ data: null, error: null });
+  const [
+    { data: categories, count, error: categoriesError },
+    { data: editingCategory, error: editingError },
+  ] = await Promise.all([categoriesQuery, editingCategoryPromise]);
   if (categoriesError) throw categoriesError;
-
-  const { data: editingCategory, error: editingError } = params.edit
-    ? await supabase
-        .from("categories")
-        .select("*")
-        .eq("id", params.edit)
-        .maybeSingle()
-    : { data: null, error: null };
   if (editingError) throw editingError;
 
   const rows = (categories ?? []).map((category) => (

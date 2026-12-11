@@ -3,7 +3,6 @@ import { AdminModal } from "@/components/admin/admin-modal";
 import { AuthUserManager } from "@/components/admin/auth-user-manager";
 import { Button } from "@/components/ui/button";
 import { StoreSettingsForm } from "@/components/admin/store-settings-form";
-import { getAuthUserManagementData } from "@/lib/admin/auth-user-service";
 import { saveStoreSettingsAction } from "@/lib/admin/store-settings-actions";
 import { createClient } from "@/lib/supabase/server";
 import { getStoreDisplayName } from "@/lib/site-config";
@@ -18,10 +17,7 @@ export default async function StoreSettingsPage({
 }) {
   const params = await searchParams;
   const supabase = await createClient();
-  const [settingsResult, authUserData] = await Promise.all([
-    supabase.from("store_settings").select("*").eq("id", 1).maybeSingle(),
-    getAuthUserManagementData(),
-  ]);
+  const settingsResult = await supabase.from("store_settings").select("*").eq("id", 1).maybeSingle();
   if (settingsResult.error) throw settingsResult.error;
   const settings = (settingsResult.data as StoreSettings | null) ?? null;
 
@@ -44,7 +40,7 @@ export default async function StoreSettingsPage({
           <Link href="/admin/settings?edit=1">Edit pengaturan</Link>
         </Button>
       </section>
-      <AuthUserManager initialData={authUserData} />
+      <AuthUserManager />
       {params.edit === "1" && (
         <AdminModal closeHref="/admin/settings" title="Edit pengaturan toko">
           <StoreSettingsForm settings={settings} saveSettings={saveStoreSettingsAction} />

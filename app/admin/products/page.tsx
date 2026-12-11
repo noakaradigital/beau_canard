@@ -49,14 +49,43 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     : "created_at";
   const direction = params.direction === "asc" ? "asc" : "desc";
   const supabase = await createClient();
-  const categoriesResult = await supabase
-    .from("categories")
-    .select("id,name,slug")
-    .order("name");
+  const editDataPromise = params.edit
+    ? Promise.all([
+        supabase.from("products").select("*").eq("id", params.edit).maybeSingle(),
+        supabase
+          .from("product_images")
+          .select("*")
+          .eq("product_id", params.edit)
+          .order("sort_order"),
+        supabase
+          .from("product_variants")
+          .select("*")
+          .eq("product_id", params.edit)
+          .order("color_name")
+          .order("size"),
+      ])
+    : Promise.resolve(null);
+  const [categoriesResult, suppliersResult, editData] = await Promise.all([
+    supabase.from("categories").select("id,name,slug").order("name"),
+    supabase.from("suppliers").select("id,name").order("name"),
+    editDataPromise,
+  ]);
   if (categoriesResult.error) throw categoriesResult.error;
   const categories = categoriesResult.data ?? [];
-  const suppliersResult = await supabase.from("suppliers").select("id,name").order("name");
   if (suppliersResult.error) throw suppliersResult.error;
+  let editingProduct = null;
+  let productImages: ProductImage[] = [];
+  let productVariants: ProductVariant[] = [];
+  if (editData) {
+    const [editingResult, imagesResult, variantsResult] = editData;
+    if (editingResult.error) throw editingResult.error;
+    if (imagesResult.error) throw imagesResult.error;
+    if (variantsResult.error) throw variantsResult.error;
+    editingProduct = editingResult.data;
+    productImages = imagesResult.data ?? [];
+    productVariants = variantsResult.data ?? [];
+  }
+
   const categoryFilter =
     params.category &&
     (params.category === "__uncategorized__" ||
@@ -85,32 +114,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   }
   const productsResult = await productsQuery;
   if (productsResult.error) throw productsResult.error;
-
-  const { data: editingProduct, error: editingError } = params.edit
-    ? await supabase.from("products").select("*").eq("id", params.edit).maybeSingle()
-    : { data: null, error: null };
-  if (editingError) throw editingError;
-  let productImages: ProductImage[] = [];
-  let productVariants: ProductVariant[] = [];
-  if (editingProduct) {
-    const [imagesResult, variantsResult] = await Promise.all([
-      supabase
-        .from("product_images")
-        .select("*")
-        .eq("product_id", editingProduct.id)
-        .order("sort_order"),
-      supabase
-        .from("product_variants")
-        .select("*")
-        .eq("product_id", editingProduct.id)
-        .order("color_name")
-        .order("size"),
-    ]);
-    if (imagesResult.error) throw imagesResult.error;
-    if (variantsResult.error) throw variantsResult.error;
-    productImages = imagesResult.data ?? [];
-    productVariants = variantsResult.data ?? [];
-  }
 
   const rows = (productsResult.data ?? []).map((product) => {
     const productImages: ProductImage[] = product.images ?? [];

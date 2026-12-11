@@ -1,7 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getAuthenticatedAuthAdmin } from "@/lib/admin/auth-user-service";
+import {
+  getAuthUserManagementData,
+  getAuthenticatedAuthAdmin,
+} from "@/lib/admin/auth-user-service";
 
 function formValue(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -14,6 +17,10 @@ function validEmail(email: string) {
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Aksi akun belum berhasil diproses.";
+}
+
+export async function listAuthUsersAction() {
+  return getAuthUserManagementData();
 }
 
 export async function createAuthUserAction(formData: FormData) {

@@ -1,6 +1,5 @@
 "use client";
 
-import imageCompression from "browser-image-compression";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -276,6 +275,7 @@ export function ProductFormModal({
     maxWidthOrHeight: number,
     uploadedPaths: string[],
   ) {
+    const { default: imageCompression } = await import("browser-image-compression");
     const compressed = await imageCompression(file, {
       fileType: "image/webp",
       initialQuality: 0.82,
@@ -739,15 +739,26 @@ export function ProductFormModal({
               </label>
               <label className="grid gap-2 text-sm font-medium">
                 Kode warna (opsional)
-                <Input
-                  name="variant_color_hex"
-                  maxLength={7}
-                  value={variant.colorHex}
-                  onChange={(event) =>
-                    updateVariant(variant.clientId, { colorHex: event.target.value })
-                  }
-                  placeholder="#FFFFFF"
-                />
+                <span className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    aria-label={`Pilih kode warna untuk pilihan ${index + 1}`}
+                    value={/^#[\da-f]{6}$/i.test(variant.colorHex) ? variant.colorHex : "#ffffff"}
+                    onChange={(event) =>
+                      updateVariant(variant.clientId, { colorHex: event.target.value })
+                    }
+                    className="size-10 shrink-0 cursor-pointer rounded-md border border-brand-slate/40 bg-card p-1"
+                  />
+                  <Input
+                    name="variant_color_hex"
+                    maxLength={7}
+                    value={variant.colorHex}
+                    onChange={(event) =>
+                      updateVariant(variant.clientId, { colorHex: event.target.value })
+                    }
+                    placeholder="#FFFFFF"
+                  />
+                </span>
               </label>
               <label className="grid gap-2 text-sm font-medium">
                 Harga khusus (opsional)

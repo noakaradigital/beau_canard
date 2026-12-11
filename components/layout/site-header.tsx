@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, Search, X } from "lucide-react";
+import { Search } from "lucide-react";
+import { MobileNav } from "@/components/layout/mobile-nav";
 import { getStoreDisplayName, siteConfig } from "@/lib/site-config";
 import type { StoreSettings } from "@/types/database";
 
@@ -57,32 +58,7 @@ export function SiteHeader({ settings }: { settings: StoreSettings | null }) {
             <Search className="size-5" />
           </Link>
 
-          <details className="group relative md:hidden">
-            <summary
-              aria-label="Buka menu"
-              className="grid size-11 cursor-pointer list-none place-items-center rounded-full transition-colors hover:bg-muted group-open:bg-muted [&::-webkit-details-marker]:hidden"
-            >
-              <Menu className="size-5 group-open:hidden" />
-              <X className="hidden size-5 group-open:block" />
-            </summary>
-            <nav
-              aria-label="Menu mobile"
-              className="absolute right-0 top-14 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-card p-2 shadow-soft"
-            >
-              <ul className="divide-y divide-border/50">
-                {siteConfig.nav.map((item) => (
-                  <li key={item.href} className="py-0.5">
-                    <Link
-                      href={item.href}
-                      className="block rounded-xl px-4 py-3 font-body text-sm font-semibold transition-colors hover:bg-muted hover:text-brand-plum"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </details>
+          <MobileNav items={siteConfig.nav} />
         </div>
       </div>
     </header>

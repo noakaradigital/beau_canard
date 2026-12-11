@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,21 +11,44 @@ import { useAdminToast } from "@/components/admin/admin-toast-provider";
 import {
   createAuthUserAction,
   deleteAuthUserAction,
+  listAuthUsersAction,
   updateAuthUserAction,
 } from "@/lib/admin/auth-user-actions";
 import type { AuthUserManagementData, ManagedAuthUser } from "@/lib/admin/auth-user-types";
 
-export function AuthUserManager({ initialData }: { initialData: AuthUserManagementData }) {
-  const router = useRouter();
+export function AuthUserManager() {
   const showToast = useAdminToast();
-  const [users, setUsers] = useState(initialData.users);
+  const [userData, setUserData] = useState<AuthUserManagementData | null>(null);
+  const [users, setUsers] = useState<ManagedAuthUser[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [reloadToken, setReloadToken] = useState(0);
   const [search, setSearch] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<ManagedAuthUser | null>(null);
   const [busy, setBusy] = useState(false);
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
 
-  useEffect(() => setUsers(initialData.users), [initialData.users]);
+  useEffect(() => {
+    let active = true;
+    setLoadingUsers(true);
+    setLoadError("");
+    void listAuthUsersAction()
+      .then((result) => {
+        if (!active) return;
+        setUserData(result);
+        setUsers(result.users);
+      })
+      .catch((error: unknown) => {
+        if (active) setLoadError(error instanceof Error ? error.message : "Daftar akun belum berhasil dimuat.");
+      })
+      .finally(() => {
+        if (active) setLoadingUsers(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadToken]);
 
   const visibleUsers = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -48,7 +70,7 @@ export function AuthUserManager({ initialData }: { initialData: AuthUserManageme
       showToast("success", editingUser ? "Akun berhasil diperbarui." : "Akun berhasil dibuat.");
       setCreateOpen(false);
       setEditingUser(null);
-      router.refresh();
+      setReloadToken((token) => token + 1);
     } catch (error) {
       showToast("error", error instanceof Error ? error.message : "Akun belum berhasil disimpan.");
     } finally {
@@ -66,7 +88,7 @@ export function AuthUserManager({ initialData }: { initialData: AuthUserManageme
         return;
       }
       showToast("success", "Akun berhasil dihapus.");
-      router.refresh();
+      setReloadToken((token) => token + 1);
     } catch (error) {
       showToast("error", error instanceof Error ? error.message : "Akun belum berhasil dihapus.");
     } finally {
@@ -85,7 +107,7 @@ export function AuthUserManager({ initialData }: { initialData: AuthUserManageme
             Admin yang sudah login dapat mengelola akun email dan kata sandi Supabase Auth. Fitur ini tidak menggunakan kolom role.
           </p>
         </div>
-        {initialData.authorized && (
+        {userData?.authorized && (
           <Button type="button" onClick={() => {
             setEditingUser(null);
             setCreateOpen(true);
@@ -95,15 +117,19 @@ export function AuthUserManager({ initialData }: { initialData: AuthUserManageme
         )}
       </header>
 
-      {!initialData.authorized ? (
+      {loadingUsers ? (
+        <p role="status" className="rounded-lg border border-brand-soft-blue/70 bg-brand-cream px-4 py-3 text-sm text-brand-navy">
+          <LoadingIndicator label="Memuat akun..." />
+        </p>
+      ) : !userData?.authorized ? (
         <p role="status" className="rounded-lg border border-brand-gold/60 bg-brand-cream px-4 py-3 text-sm text-brand-navy">
-          {initialData.error}
+          {loadError || userData?.error || "Sesi admin tidak ditemukan."}
         </p>
       ) : (
         <>
-          {initialData.error && (
+          {(loadError || userData.error) && (
             <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-              {initialData.error}
+              {loadError || userData.error}
             </p>
           )}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -114,7 +140,7 @@ export function AuthUserManager({ initialData }: { initialData: AuthUserManageme
               aria-label="Cari akun berdasarkan email"
               className="sm:max-w-sm"
             />
-            <p className="text-sm text-brand-slate">{initialData.total} akun</p>
+            <p className="text-sm text-brand-slate">{userData.total} akun</p>
           </div>
           <Card className="overflow-hidden border-brand-soft-blue/70 shadow-none">
             <Table className="min-w-[700px]">
@@ -128,7 +154,7 @@ export function AuthUserManager({ initialData }: { initialData: AuthUserManageme
               </TableHeader>
               <TableBody>
                 {visibleUsers.map((user) => {
-                  const isCurrentUser = user.id === initialData.currentUserId;
+                  const isCurrentUser = user.id === userData.currentUserId;
                   return (
                     <TableRow key={user.id}>
                       <TableCell className="font-medium text-brand-navy">
